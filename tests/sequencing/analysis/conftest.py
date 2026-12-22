@@ -7,7 +7,7 @@ from distributed.client import Client
 from tests.sequencing.conftest import *
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def executor():
     with cluster(4) as (d, workers):
         with Client(d['address']) as c:
@@ -20,5 +20,6 @@ def executor():
                 django.setup()
                 return settings.configured, settings.DATABASES
             c.run(load_django)
+            # The scheduler unpickles the tasks too.
+            c.run_on_scheduler(load_django)
             yield c
-            c.shutdown()

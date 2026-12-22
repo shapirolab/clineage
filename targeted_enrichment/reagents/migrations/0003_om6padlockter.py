@@ -20,8 +20,8 @@ class Migration(migrations.Migration):
                 ('passed_validation', models.NullBooleanField()),
                 ('validation_date', models.DateField(blank=True, null=True)),
                 ('comment', models.CharField(blank=True, max_length=50, null=True)),
-                ('te', models.ForeignKey(to='planning.TargetEnrichment')),
-                ('validation_failure', models.ForeignKey(to='reagents.TargetEnrichmentFailureType', null=True)),
+                ('te', models.ForeignKey(to='planning.TargetEnrichment', on_delete=models.CASCADE)),
+                ('validation_failure', models.ForeignKey(to='reagents.TargetEnrichmentFailureType', null=True, on_delete=models.CASCADE)),
                 ('old_adam_te_pk', models.PositiveIntegerField(null=True)),
             ],
             options={
@@ -31,8 +31,8 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='OM6PadlockTER',
             fields=[
-                ('om6padlockterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.OM6PadlockTERBase')),
-                ('padlock', models.ForeignKey(to='synthesis.OM6Padlock')),
+                ('om6padlockterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.OM6PadlockTERBase', on_delete=models.CASCADE)),
+                ('padlock', models.ForeignKey(to='synthesis.OM6Padlock', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -41,8 +41,8 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='OM6PadlockTERDeprecated',
             fields=[
-                ('om6padlockterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.OM6PadlockTERBase')),
-                ('padlock', models.ForeignKey(to='synthesis.OM6PadlockDeprecated')),
+                ('om6padlockterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.OM6PadlockTERBase', on_delete=models.CASCADE)),
+                ('padlock', models.ForeignKey(to='synthesis.OM6PadlockDeprecated', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,

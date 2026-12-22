@@ -6,7 +6,7 @@ import os
 import csv
 import networkx as nx
 import numpy as np
-from frogress import bar
+from tqdm import tqdm as bar
 from plumbum import local
 import dendropy
 import sys

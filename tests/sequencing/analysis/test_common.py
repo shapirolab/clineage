@@ -5,7 +5,7 @@ from tests.sequencing.analysis.adamiya.conftest import *
 from tests.sequencing.analysis.adamiya.conftest import _chain_histogram_entry_reads, _chain_amplicon_reads
 
 
-@pytest.mark.skipif(pytest.config.getoption("nomigrations"), reason="No migrations, no view.")
+@pytest.mark.needs_migrations
 @pytest.mark.django_db
 def test_trigger_histogram_entry_reads_trg(adam_histogram_entry_reads_files_d, _chain_histogram_entry_reads, requires_microsatellites, requires_none_genotypes):
     second_num_read = 7

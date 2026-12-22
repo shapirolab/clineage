@@ -3,7 +3,7 @@
 
 from django.db import migrations, models
 
-from frogress import bar
+from tqdm import tqdm as bar
 
 def populate_cell_content_protocol(apps, schema_editor):
     print()
@@ -50,14 +50,14 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='CellContentProtocol',
             fields=[
-                ('protocol_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Protocol')),
+                ('protocol_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Protocol', on_delete=models.CASCADE)),
             ],
             bases=('linapp.protocol',),
         ),
         migrations.AddField(
             model_name='cellcontent',
             name='protocol',
-            field=models.ForeignKey(blank=True, to='workflows.CellContentProtocol', null=True),
+            field=models.ForeignKey(blank=True, to='workflows.CellContentProtocol', null=True, on_delete=models.CASCADE),
         ),
         migrations.RunPython(
             code=populate_cell_content_protocol,

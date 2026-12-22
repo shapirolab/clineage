@@ -247,7 +247,7 @@ def prepare_merge_demuxes(ngs_runs, merged_demux_scheme):
         demux_scheme=merged_demux_scheme,
     )
     # workaround to bypass voodoo of unknown field
-    root_demux.ngs_runs = ngs_runs[1:]
+    root_demux.ngs_runs.set(ngs_runs[1:])
     root_demux.save()
 
     srs_by_bc_dict = dict()

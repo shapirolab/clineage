@@ -3,7 +3,7 @@
 
 from django.db import migrations, models
 
-from frogress import bar
+from tqdm import tqdm as bar
 
 
 class Migration(migrations.Migration):

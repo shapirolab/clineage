@@ -45,7 +45,7 @@ def ngskit(illuminareadingadaptor1, illuminareadingadaptor2):
     return nk
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def ngsrun(machine, ngskit, magicalpcr1library, magicalpcr1barcodedcontent, magicalpcr1barcodedcontent_a, temp_storage):
     d = get_unique_path()
     os.mkdir(d)
@@ -56,13 +56,13 @@ def ngsrun(machine, ngskit, magicalpcr1library, magicalpcr1barcodedcontent, magi
         date=datetime.date.today(),
         bcl_directory=d
     )
-    n.libraries = [magicalpcr1library]
+    n.libraries.set([magicalpcr1library])
     # So our objects don't have "special" objects in fields
     n = NGSRun.objects.get(pk=n.pk)
     yield n
     os.rmdir(d)
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def ngsrun2(machine, ngskit, magicalpcr1library, magicalpcr1barcodedcontent, magicalpcr1barcodedcontent_a, temp_storage):
     d = get_unique_path()
     os.mkdir(d)
@@ -73,7 +73,7 @@ def ngsrun2(machine, ngskit, magicalpcr1library, magicalpcr1barcodedcontent, mag
         date=datetime.date.today(),
         bcl_directory=d
     )
-    n.libraries = [magicalpcr1library]
+    n.libraries.set([magicalpcr1library])
     # So our objects don't have "special" objects in fields
     n = NGSRun.objects.get(pk=n.pk)
     yield n
@@ -107,7 +107,7 @@ def mergeddemultiplexing(demultiplexingscheme, ngsrun, ngsrun2):
         ngs_run=ngsrun,
         demux_scheme=demultiplexingscheme,
     )
-    dm.ngs_runs = [ngsrun2]
+    dm.ngs_runs.set([ngsrun2])
     dm.save()
     # So our objects don't have "special" objects in fields
     dm = Demultiplexing.objects.get(pk=dm.pk)

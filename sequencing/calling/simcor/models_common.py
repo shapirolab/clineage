@@ -178,7 +178,7 @@ class Proportions(models.Model):
 
 
 class ProportionalMicrosatelliteAlleleSet(MicrosatelliteAlleleSet):
-    proportions = models.ForeignKey(Proportions)
+    proportions = models.ForeignKey(Proportions, on_delete=models.CASCADE)
 
     @classmethod
     def get_for_proportional_alleles(cls, mas, proportions_dict):

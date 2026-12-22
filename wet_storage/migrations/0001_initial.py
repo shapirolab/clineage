@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('inner_location', models.CharField(max_length=100, blank=True)),
                 ('notes', models.CharField(max_length=250, blank=True)),
-                ('plate', models.ForeignKey(to='wet_storage.Plate')),
+                ('plate', models.ForeignKey(to='wet_storage.Plate', on_delete=models.CASCADE)),
             ],
         ),
         migrations.CreateModel(
@@ -52,8 +52,8 @@ class Migration(migrations.Migration):
             fields=[
                 ('code', models.AutoField(serialize=False, primary_key=True)),
                 ('friendly', models.CharField(max_length=100)),
-                ('context', models.ForeignKey(to='wet_storage.PlateContext', null=True)),
-                ('plastic', models.ForeignKey(to='wet_storage.PlatePlastica', null=True)),
+                ('context', models.ForeignKey(to='wet_storage.PlateContext', null=True, on_delete=models.CASCADE)),
+                ('plastic', models.ForeignKey(to='wet_storage.PlatePlastica', null=True, on_delete=models.CASCADE)),
             ],
         ),
         migrations.CreateModel(
@@ -65,8 +65,8 @@ class Migration(migrations.Migration):
                 ('volume', models.DecimalField(null=True, max_digits=10, decimal_places=3, blank=True)),
                 ('concentration', models.DecimalField(null=True, max_digits=10, decimal_places=5, blank=True)),
                 ('timestamp', models.DateTimeField(auto_now=True)),
-                ('content_type', models.ForeignKey(to='contenttypes.ContentType')),
-                ('plate', models.ForeignKey(to='wet_storage.Plate')),
+                ('content_type', models.ForeignKey(to='contenttypes.ContentType', on_delete=models.CASCADE)),
+                ('plate', models.ForeignKey(to='wet_storage.Plate', on_delete=models.CASCADE)),
             ],
         ),
         migrations.CreateModel(
@@ -88,17 +88,17 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='storagebox',
             name='storage_type',
-            field=models.ForeignKey(to='wet_storage.StorageType'),
+            field=models.ForeignKey(to='wet_storage.StorageType', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='platestorage',
             name='storageBox',
-            field=models.ForeignKey(to='wet_storage.StorageBox'),
+            field=models.ForeignKey(to='wet_storage.StorageBox', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='plate',
             name='type',
-            field=models.ForeignKey(to='wet_storage.PlateType'),
+            field=models.ForeignKey(to='wet_storage.PlateType', on_delete=models.CASCADE),
         ),
         migrations.AlterIndexTogether(
             name='samplelocation',

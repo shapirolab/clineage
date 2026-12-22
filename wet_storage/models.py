@@ -2,7 +2,7 @@
 from django.db import models
 from django.contrib.contenttypes import fields
 from django.contrib.contenttypes.models import ContentType
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 
 from utils.wells import index2str, str2index
 
@@ -19,7 +19,7 @@ class StorageType(models.Model):
 ### -------------------------------------------------------------------------------------
 class StorageBox(models.Model):
     code = models.AutoField(primary_key=True)
-    storage_type = models.ForeignKey(StorageType)
+    storage_type = models.ForeignKey(StorageType, on_delete=models.CASCADE)
     name = models.CharField(max_length=100, blank=True)
     barcode = models.CharField(max_length=20, blank=True)
 
@@ -48,8 +48,8 @@ class PlatePlastica(models.Model): #The plate's physical form. e.g. deepwell squ
 class PlateType(models.Model):  # TODO: kill and modify as follows:
     code = models.AutoField(primary_key=True)
     friendly = models.CharField(max_length=100)
-    context = models.ForeignKey(PlateContext, null=True)  # TODO: kill and modify to plate inheritance
-    plastic = models.ForeignKey(PlatePlastica, null=True)  # TODO: relocate as field of Plate
+    context = models.ForeignKey(PlateContext, null=True, on_delete=models.CASCADE)  # TODO: kill and modify to plate inheritance
+    plastic = models.ForeignKey(PlatePlastica, null=True, on_delete=models.CASCADE)  # TODO: relocate as field of Plate
 
     def __str__(self):
         return "%s" % self.friendly
@@ -62,7 +62,7 @@ class PlateFullException(Exception):
 
 class Plate(models.Model):
     code = models.AutoField(primary_key=True)
-    type = models.ForeignKey(PlateType)
+    type = models.ForeignKey(PlateType, on_delete=models.CASCADE)
     name = models.CharField(max_length=200, blank=True)
     barcode = models.CharField(max_length=20, blank=True)
     timestamp = models.DateField(null=True, blank=True)
@@ -94,8 +94,8 @@ class Plate(models.Model):
     place_reagent.PlateFullException = PlateFullException
 ### -------------------------------------------------------------------------------------
 class PlateStorage(models.Model):
-    storageBox = models.ForeignKey(StorageBox)
-    plate = models.ForeignKey(Plate)
+    storageBox = models.ForeignKey(StorageBox, on_delete=models.CASCADE)
+    plate = models.ForeignKey(Plate, on_delete=models.CASCADE)
     inner_location = models.CharField(max_length=100, blank=True)
     notes = models.CharField(max_length=250, blank=True)
 
@@ -103,9 +103,9 @@ class PlateStorage(models.Model):
         return '%s in %s' % (self.plate.name, self.storageBox.name)
 ### -------------------------------------------------------------------------------------
 class SampleLocation(models.Model):
-    plate = models.ForeignKey(Plate)
+    plate = models.ForeignKey(Plate, on_delete=models.CASCADE)
     well = models.CharField(max_length=3, blank=True, db_index=True)
-    content_type = models.ForeignKey(ContentType)
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField(db_index=True)
     reagent = fields.GenericForeignKey('content_type', 'object_id')
     volume = models.DecimalField(null=True, max_digits=10, decimal_places=3, blank=True)
@@ -116,8 +116,11 @@ class SampleLocation(models.Model):
         return 'plate %s at %s' % (self.plate.name, self.well)
 
     class Meta:
-        index_together = [
-            ["content_type", "object_id"],
+        indexes = [
+            models.Index(
+                fields=["content_type", "object_id"],
+                name="samplelocation_reagent_idx",
+            ),
         ]
         #unique_together = (
         #    ("plate", "well"),

@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.contenttypes import fields
 from django.contrib.auth.models import User
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 from django.conf import settings
 
 from misc.models import Taxa
@@ -76,15 +76,15 @@ class Location(models.Model):  # Freetext location
 ### -------------------------------------------------------------------------------------
 class Individual(models.Model):
     GENDER = (('M', 'Male'), ('F', 'Female'),)
-    taxa = models.ForeignKey(Taxa)
+    taxa = models.ForeignKey(Taxa, on_delete=models.CASCADE)
     name = models.CharField(max_length=50)
     sex = models.CharField(max_length=1, choices=GENDER)
     born = models.DateTimeField(null=True, blank=True)
     comment = models.TextField(null=True, blank=True)
-    background = models.ForeignKey(GeneticBackground, null=True, blank=True)
-    location = models.ForeignKey(Location, null=True, blank=True)
+    background = models.ForeignKey(GeneticBackground, null=True, blank=True, on_delete=models.CASCADE)
+    location = models.ForeignKey(Location, null=True, blank=True, on_delete=models.CASCADE)
     sacrificed = models.DateTimeField(null=True, blank=True)
-    partner = models.ForeignKey(User, null=True, blank=True)
+    partner = models.ForeignKey(User, null=True, blank=True, on_delete=models.CASCADE)
 
     def __str__(self):
         return self.name
@@ -93,13 +93,13 @@ class Individual(models.Model):
         return reverse('individual_detail', kwargs={'pk': self.pk})
 ### -------------------------------------------------------------------------------------
 class ExtractionEvent(models.Model):
-    individual = models.ForeignKey(Individual)
+    individual = models.ForeignKey(Individual, on_delete=models.CASCADE)
     name = models.CharField(max_length=100)
     comment = models.TextField(null=True, blank=True)
     date = models.DateTimeField()
-    location = models.ForeignKey(Location, null=True, blank=True)
-    user_performed = models.ForeignKey(User, related_name='+')
-    user_documented = models.ForeignKey(User, related_name='+')
+    location = models.ForeignKey(Location, null=True, blank=True, on_delete=models.CASCADE)
+    user_performed = models.ForeignKey(User, related_name='+', on_delete=models.CASCADE)
+    user_documented = models.ForeignKey(User, related_name='+', on_delete=models.CASCADE)
 
     def __str__(self):
         return '{}>{}'.format(str(self.individual), self.name)
@@ -108,13 +108,13 @@ class ExtractionEvent(models.Model):
         return reverse('extraction_event_detail', kwargs={'pk': self.pk})
 ### -------------------------------------------------------------------------------------
 class Extraction(models.Model):
-    extraction_event = models.ForeignKey(ExtractionEvent)
+    extraction_event = models.ForeignKey(ExtractionEvent, on_delete=models.CASCADE)
     name = models.CharField(max_length=50)
     date = models.DateTimeField(null=True, blank=True)
-    organ = models.ForeignKey(Organ)
-    tissue = models.ForeignKey(Tissue)
+    organ = models.ForeignKey(Organ, on_delete=models.CASCADE)
+    tissue = models.ForeignKey(Tissue, on_delete=models.CASCADE)
     comment = models.TextField(null=True, blank=True)
-    physical_locations = fields.GenericRelation('SampleLocation',
+    physical_locations = fields.GenericRelation('wet_storage.SampleLocation',
                                content_type_field='content_type',
                                object_id_field='object_id')
     def __str__(self):
@@ -128,9 +128,9 @@ def sampling_event_path(self, filename):
 ### -------------------------------------------------------------------------------------
 class SamplingEvent(models.Model):
     name = models.CharField(max_length=50)
-    extraction = models.ForeignKey(Extraction)
+    extraction = models.ForeignKey(Extraction, on_delete=models.CASCADE)
     date = models.DateField(null=True, blank=True)
-    user = models.ForeignKey(User, null=True, blank=True)
+    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.CASCADE)
     comment = models.TextField(null=True, blank=True)
     attachment = models.FileField(upload_to=sampling_event_path, null=True, blank=True)
     def __str__(self):
@@ -140,30 +140,30 @@ class SamplingEvent(models.Model):
         return reverse('samplingevent_detail', kwargs={'pk': self.pk})
 ### -------------------------------------------------------------------------------------
 class FACS(SamplingEvent):
-    marker = models.ForeignKey(FACSMarker)
+    marker = models.ForeignKey(FACSMarker, on_delete=models.CASCADE)
 
     def get_absolute_url(self):
         return reverse('facs_detail', kwargs={'pk': self.pk})
 ### -------------------------------------------------------------------------------------
 class LaserCapture(SamplingEvent):
-    coordinates = models.ForeignKey(Coordinates, null=True, blank=True)  # every cell has distinct coordinates.
+    coordinates = models.ForeignKey(Coordinates, null=True, blank=True, on_delete=models.CASCADE)  # every cell has distinct coordinates.
 
     def get_absolute_url(self):
         return reverse('lasercapture_detail', kwargs={'pk': self.pk})
 ### -------------------------------------------------------------------------------------
 class CellSelector(SamplingEvent):
-    coordinates = models.ForeignKey(Coordinates, null=True, blank=True)  # every cell has distinct coordinates.
+    coordinates = models.ForeignKey(Coordinates, null=True, blank=True, on_delete=models.CASCADE)  # every cell has distinct coordinates.
 
     def get_absolute_url(self):
         return reverse('cellselector_detail', kwargs={'pk': self.pk})
 ### -------------------------------------------------------------------------------------
 class Cell(models.Model):
-    individual = models.ForeignKey(Individual)
-    sampling = models.ForeignKey(SamplingEvent, null=True)
+    individual = models.ForeignKey(Individual, on_delete=models.CASCADE)
+    sampling = models.ForeignKey(SamplingEvent, null=True, on_delete=models.CASCADE)
     name = models.CharField(max_length=50)
     #experiment = models.ManyToManyField(Experiment, related_name='cells', null=True, blank=True)
-    composition = models.ForeignKey(SampleComposition)#single cell or bulk
-    status = models.ForeignKey(SampleStatus, null=True, blank=True)
+    composition = models.ForeignKey(SampleComposition, on_delete=models.CASCADE)#single cell or bulk
+    status = models.ForeignKey(SampleStatus, null=True, blank=True, on_delete=models.CASCADE)
     comment = models.TextField(null=True, blank=True)
     classification = models.CharField(max_length=50, null=True, blank=True)
     custom_group_labeling = models.CharField(max_length=50)

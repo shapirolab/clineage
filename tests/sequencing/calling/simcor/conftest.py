@@ -36,7 +36,7 @@ def ac_model_simulations():
     return sim_hists
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def simcor(ac_model_simulations):
     pickle_path = get_unique_path("pickle")
     with open(pickle_path, 'wb') as f:

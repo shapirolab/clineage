@@ -16,6 +16,15 @@ from sequencing.analysis.models import AdamMergedReads, AdamReadsIndex, \
     HistogramEntryReads, MicrosatelliteHistogramGenotype
 
 
+@pytest.fixture(autouse=True)
+def clear_worker_caches(executor):
+    """The workers outlive the tables' contents, which are wiped per test."""
+    def clear():
+        from sequencing.analysis.adamiya.models import name_to_amplicon_margin
+        name_to_amplicon_margin.cache_clear()
+    executor.run(clear)
+
+
 @pytest.mark.django_db(transaction=True)
 def test_remote_runmerge_single(executor, adam_reads_fd, sample_reads_d):
     for (l_id, bc_id), sr in sample_reads_d.items():

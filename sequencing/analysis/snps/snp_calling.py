@@ -1,30 +1,30 @@
 # __author__ = 'veronika'
 
 import os
+import shutil
 import uuid
 import plumbum
 import vcf
-import itertools
 import contextlib
 from Bio import SeqIO
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
-from distributed import as_completed
-from Bio.Sequencing.Applications import BwaAlignCommandline, BwaSampeCommandline, \
-     SamtoolsViewCommandline, SamtoolsVersion1xSortCommandline, BwaIndexCommandline, SamtoolsFaidxCommandline
 
-from misc.utils import get_unique_path, unlink, unique_file_cm, unique_dir_cm, get_get_or_create
+from misc.utils import get_unique_path, unique_file_cm, unique_dir_cm, get_get_or_create
 from django.contrib.auth.models import User
 
+from sequencing.analysis.parallel import map_with_params
 from sequencing.analysis.snps.models import ReadsAlignment, VCFReads, SNPReads
-from sequencing.analysis.snps.vcf_generator import mpileup, bcf_tools
+from sequencing.analysis.snps.vcf_generator import mpileup
 from sequencing.analysis.snps.parse_snps import convert_snp_dict_to_table, create_snp_file
 from sequencing.analysis.snps.models import _parse_vcf_file, AmpliconCollectionBWAIndex
-from sequencing.analysis.models_common import BWAIndexMixin, SampleReads
+from sequencing.analysis.models_common import SampleReads
 from targeted_enrichment.amplicons.models import AmpliconCollection, Amplicon
 from targeted_enrichment.planning.models import SNP
 
 rm = plumbum.local["rm"]
+bwa = plumbum.local["bwa"]
+samtools = plumbum.local["samtools"]
 
 
 def sort_and_index_bam_file(bam_file):
@@ -36,12 +36,8 @@ def sort_and_index_bam_file(bam_file):
 
     with unique_dir_cm() as samtools_sort_data:
         with unique_file_cm(ext='bam') as bam_sort_file:
-            samtools_sort_cmd = SamtoolsVersion1xSortCommandline(input=bam_file,
-                                                                 T=samtools_sort_data,
-                                                                 o=bam_sort_file,
-                                                                 O='bam')
-            stdout, stderr = samtools_sort_cmd()
-            unlink(samtools_sort_data)
+            samtools("sort", "-T", samtools_sort_data, "-O", "bam", "-o", bam_sort_file, bam_file)
+            shutil.rmtree(samtools_sort_data)
             os.unlink(bam_file)
             return bam_sort_file
 
@@ -53,8 +49,7 @@ def sam_to_bam(sam_file):
     :return: Bam file
     """
     with unique_file_cm(ext='bam') as bam_file:
-        samtools_view_cmd = SamtoolsViewCommandline(input_file=sam_file, S=True, b=True, u=True, o=bam_file)
-        samtools_view_cmd()
+        samtools("view", "-b", "-u", "-o", bam_file, sam_file)
 
         rm(sam_file)
         return bam_file
@@ -70,19 +65,13 @@ def snp_alignment(sample_read, ref_fasta):
 
     with unique_file_cm(ext='sai') as output_sai_file1:
         with unique_file_cm(ext='sai') as output_sai_file2:
-            output_sai_command1 = BwaAlignCommandline(reference=ref_fasta, read_file=sample_read.fastq1)
-            stdout, stderr = output_sai_command1(stdout=output_sai_file1)
-            print('Output R1 ', stderr)
+            (bwa["aln", ref_fasta, sample_read.fastq1] > output_sai_file1)()
+            (bwa["aln", ref_fasta, sample_read.fastq2] > output_sai_file2)()
 
-            output_sai_command2 = BwaAlignCommandline(reference=ref_fasta, read_file=sample_read.fastq2)
-            stdout, stderr = output_sai_command2(stdout=output_sai_file2)
-            print('Output R2 ', stderr)
-
-            sampe_cmd = BwaSampeCommandline(reference=ref_fasta, sai_file1=output_sai_file1, sai_file2=output_sai_file2,
-                                            read_file1=sample_read.fastq1, read_file2=sample_read.fastq2,
-                                            )
+            sampe_cmd = bwa["sampe", ref_fasta, output_sai_file1, output_sai_file2,
+                            sample_read.fastq1, sample_read.fastq2]
             with unique_file_cm(ext='sam') as sampe_data:
-                sampe_cmd(stdout=sampe_data)
+                (sampe_cmd > sampe_data)()
                 bam_file = sam_to_bam(sampe_data)
 
                 #  TODO: remove
@@ -115,8 +104,7 @@ def make_faidx(fasta_file):
     :return: faidx file
     """
 
-    samtools_faidx_cmd = SamtoolsFaidxCommandline(reference=fasta_file)
-    samtools_faidx_cmd()
+    samtools("faidx", fasta_file)
     faidx_file = '{}.fai'.format(fasta_file)
     return faidx_file
 
@@ -228,11 +216,10 @@ def get_alignment_reference(amplicon_collection):
     """
     def inner(raise_or_create_with_defaults):
         with unique_dir_cm() as index_dir:
-            bwa_index = BWAIndexMixin(index_dump_dir=index_dir)  # hold IndexMixin later used in defaults
+            bwa_index = AmpliconCollectionBWAIndex(index_dump_dir=index_dir)  # not saved, only for the paths
 
             with get_fasta_file(amplicon_collection, path=index_dir) as fasta:
-                index_cmd = BwaIndexCommandline(infile=fasta, prefix=bwa_index.index_files_prefix, algorithm="bwtsw")
-                index_cmd()
+                bwa("index", "-p", bwa_index.index_files_prefix, "-a", "bwtsw", fasta)
                 faidx_file = make_faidx(fasta)
                 assert os.path.dirname(fasta) == index_dir
                 bwa_index.index_dump_dir = os.path.dirname(fasta)
@@ -355,7 +342,7 @@ def run_parallel(executor, sample_reads, amplicon_collection, min_cover=5):
     # *currently in dworker.q
 
     alignment_reference = executor.submit(get_alignment_reference, amplicon_collection)
-    read_alignment = executor.map(align_reads, sample_reads, itertools.repeat(alignment_reference))
+    read_alignment = map_with_params(executor, align_reads, sample_reads, alignment_reference)
     yield read_alignment
 
     vcf_list = executor.map(pileup, read_alignment)

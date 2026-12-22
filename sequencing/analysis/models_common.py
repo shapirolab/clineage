@@ -121,18 +121,21 @@ class SampleReads(models.Model):
     """
     Sample reads are the output of Illumina sequencing and is identified by a barcoded_content and demultiplexing.
     """
-    demux = models.ForeignKey(Demultiplexing)
-    barcoded_content = models.ForeignKey(BarcodedContent)
-    library = models.ForeignKey(Library)
+    demux = models.ForeignKey(Demultiplexing, on_delete=models.CASCADE)
+    barcoded_content = models.ForeignKey(BarcodedContent, on_delete=models.CASCADE)
+    library = models.ForeignKey(Library, on_delete=models.CASCADE)
     num_reads = models.PositiveIntegerField()
     fastq1 = models.FilePathField(max_length=200)
     fastq2 = models.FilePathField(max_length=200)
     write_her_files = models.BooleanField(default=False)
 
     class Meta:
-        index_together = (
-            ("demux", "barcoded_content"),
-        )
+        indexes = [
+            models.Index(
+                fields=["demux", "barcoded_content"],
+                name="samplereads_demux_bc_idx",
+            ),
+        ]
         unique_together = (
             ("demux", "barcoded_content"),
         )
@@ -173,9 +176,9 @@ class Histogram(models.Model):
     Identify each amplicon to the correct cell id and gives it a reference point. This reference point is used to
     recover information in order to build a histogram
     """
-    sample_reads = models.ForeignKey(SampleReads)
+    sample_reads = models.ForeignKey(SampleReads, on_delete=models.CASCADE)
     microsatellites_version = models.IntegerField()
-    amplicon = models.ForeignKey(Amplicon)
+    amplicon = models.ForeignKey(Amplicon, on_delete=models.CASCADE)
     num_reads = models.PositiveIntegerField(null=True)
 
     objects = InheritanceManager()
@@ -219,13 +222,16 @@ def name_to_ms_genotypes(ms_genotypes_name):
 
 
 class MicrosatelliteHistogramGenotype(models.Model):
-    microsatellite = models.ForeignKey(Microsatellite, null=True)
+    microsatellite = models.ForeignKey(Microsatellite, null=True, on_delete=models.CASCADE)
     repeat_number = models.PositiveIntegerField()
 
     class Meta:
-        index_together = (
-            ("microsatellite", "repeat_number"),
-        )
+        indexes = [
+            models.Index(
+                fields=["microsatellite", "repeat_number"],
+                name="ms_hist_genotype_idx",
+            ),
+        ]
         unique_together = (
             ("microsatellite", "repeat_number"),
         )
@@ -263,14 +269,14 @@ class MicrosatelliteHistogramGenotype(models.Model):
 
 
 class MicrosatelliteHistogramGenotypeSet(models.Model):
-    microsatellite_genotype1 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+')
-    microsatellite_genotype2 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+')
-    microsatellite_genotype3 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+')
-    microsatellite_genotype4 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+')
-    microsatellite_genotype5 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+')
-    microsatellite_genotype6 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+')
-    microsatellite_genotype7 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+')
-    microsatellite_genotype8 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+')
+    microsatellite_genotype1 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    microsatellite_genotype2 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    microsatellite_genotype3 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    microsatellite_genotype4 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    microsatellite_genotype5 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    microsatellite_genotype6 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    microsatellite_genotype7 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    microsatellite_genotype8 = models.ForeignKey(MicrosatelliteHistogramGenotype, related_name='+', on_delete=models.CASCADE)
 
     @staticmethod
     def genotype_field_names():
@@ -313,18 +319,21 @@ class MicrosatelliteHistogramGenotypeSet(models.Model):
         }
 
     class Meta:
-        index_together = (
-            (
-                "microsatellite_genotype1",
-                "microsatellite_genotype2",
-                "microsatellite_genotype3",
-                "microsatellite_genotype4",
-                "microsatellite_genotype5",
-                "microsatellite_genotype6",
-                "microsatellite_genotype7",
-                "microsatellite_genotype8",
-             ),
-        )
+        indexes = [
+            models.Index(
+                fields=[
+                    "microsatellite_genotype1",
+                    "microsatellite_genotype2",
+                    "microsatellite_genotype3",
+                    "microsatellite_genotype4",
+                    "microsatellite_genotype5",
+                    "microsatellite_genotype6",
+                    "microsatellite_genotype7",
+                    "microsatellite_genotype8",
+                ],
+                name="ms_hist_genotype_set_idx",
+            ),
+        ]
         unique_together = (
             (
                 "microsatellite_genotype1",
@@ -340,27 +349,30 @@ class MicrosatelliteHistogramGenotypeSet(models.Model):
 
 
 class SNPHistogramGenotype(models.Model):
-    snp = models.ForeignKey(SNP, null=True)
+    snp = models.ForeignKey(SNP, null=True, on_delete=models.CASCADE)
     base = models.CharField(max_length=1)
 
     class Meta:
-        index_together = (
-            ("snp", "base"),
-        )
+        indexes = [
+            models.Index(
+                fields=["snp", "base"],
+                name="snp_hist_genotype_idx",
+            ),
+        ]
         unique_together = (
             ("snp", "base"),
         )
 
 
 class SNPHistogramGenotypeSet(models.Model):
-    snp_genotype1 = models.ForeignKey(SNPHistogramGenotype, related_name='+')
-    snp_genotype2 = models.ForeignKey(SNPHistogramGenotype, related_name='+')
-    snp_genotype3 = models.ForeignKey(SNPHistogramGenotype, related_name='+')
-    snp_genotype4 = models.ForeignKey(SNPHistogramGenotype, related_name='+')
-    snp_genotype5 = models.ForeignKey(SNPHistogramGenotype, related_name='+')
-    snp_genotype6 = models.ForeignKey(SNPHistogramGenotype, related_name='+')
-    snp_genotype7 = models.ForeignKey(SNPHistogramGenotype, related_name='+')
-    snp_genotype8 = models.ForeignKey(SNPHistogramGenotype, related_name='+')
+    snp_genotype1 = models.ForeignKey(SNPHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    snp_genotype2 = models.ForeignKey(SNPHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    snp_genotype3 = models.ForeignKey(SNPHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    snp_genotype4 = models.ForeignKey(SNPHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    snp_genotype5 = models.ForeignKey(SNPHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    snp_genotype6 = models.ForeignKey(SNPHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    snp_genotype7 = models.ForeignKey(SNPHistogramGenotype, related_name='+', on_delete=models.CASCADE)
+    snp_genotype8 = models.ForeignKey(SNPHistogramGenotype, related_name='+', on_delete=models.CASCADE)
 
     @staticmethod
     def genotype_field_names():
@@ -387,18 +399,21 @@ class SNPHistogramGenotypeSet(models.Model):
                 yield genotype
 
     class Meta:
-        index_together = (
-            (
-                "snp_genotype1",
-                "snp_genotype2",
-                "snp_genotype3",
-                "snp_genotype4",
-                "snp_genotype5",
-                "snp_genotype6",
-                "snp_genotype7",
-                "snp_genotype8",
-             ),
-        )
+        indexes = [
+            models.Index(
+                fields=[
+                    "snp_genotype1",
+                    "snp_genotype2",
+                    "snp_genotype3",
+                    "snp_genotype4",
+                    "snp_genotype5",
+                    "snp_genotype6",
+                    "snp_genotype7",
+                    "snp_genotype8",
+                ],
+                name="snp_hist_genotype_set_idx",
+            ),
+        ]
         unique_together = (
             (
                 "snp_genotype1",
@@ -417,9 +432,9 @@ class HistogramEntryReads(models.Model):
     """
     Represents the collection of reads that contributed to a single genotype in a Histogram
     """
-    histogram = models.ForeignKey(Histogram)
-    microsatellite_genotypes = models.ForeignKey(MicrosatelliteHistogramGenotypeSet)
-    snp_genotypes = models.ForeignKey(SNPHistogramGenotypeSet)
+    histogram = models.ForeignKey(Histogram, on_delete=models.CASCADE)
+    microsatellite_genotypes = models.ForeignKey(MicrosatelliteHistogramGenotypeSet, on_delete=models.CASCADE)
+    snp_genotypes = models.ForeignKey(SNPHistogramGenotypeSet, on_delete=models.CASCADE)
     num_reads = models.PositiveIntegerField()
     fastq1 = models.FilePathField(max_length=200)
     fastq2 = models.FilePathField(max_length=200)
@@ -429,7 +444,7 @@ class HistogramEntryReads(models.Model):
     def files(self):
         if self.fastq1 == 'N/A':
             # no files
-            raise StopIteration
+            return
         
         yield self.fastq1
         yield self.fastq2

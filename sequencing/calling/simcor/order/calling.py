@@ -7,7 +7,7 @@ from .hist import Histogram
 from itertools import combinations
 import concurrent.futures
 from itertools import repeat
-from frogress import bar
+from tqdm import tqdm as bar
 
 
 def get_proportions(diff, median, length_sensitivity=0.21, diff_sensetivity=0.65, steps=100):

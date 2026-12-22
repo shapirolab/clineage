@@ -8,8 +8,7 @@ import sys
 import argparse
 import csv
 import gzip
-from frogress import bar as tqdm
-import frogress
+from tqdm import tqdm
 from collections import defaultdict
 from itertools import combinations
 from linapp.models import Microsatellite, Panel, Target, TargetEnrichment, Chromosome, Plate

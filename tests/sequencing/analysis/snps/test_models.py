@@ -96,14 +96,14 @@ def test_get_target_id(vcf_object):
         assert set([6, 7]) == set(target_list)
 
 
-@pytest.mark.skipif(pytest.config.getoption("nomigrations"), reason="No migrations, no view.")
+@pytest.mark.needs_migrations
 @pytest.mark.django_db
 def test_get_rel_pos(vcf_rec, snp_reads_d, requires_snps, requires_snp_targets, requires_none_genotypes):
     rel_pos = retrieve_explicit_snps_positions(vcf_rec)
     assert list(rel_pos) == [60, 65]
 
 
-@pytest.mark.skipif(pytest.config.getoption("nomigrations"), reason="No migrations, no view.")
+@pytest.mark.needs_migrations
 @pytest.mark.django_db
 def test_parse_snps(vcf_object, snp_reads_fd, snp_reads_d, requires_snps, requires_snp_targets, requires_none_genotypes):
     # parse resulting vcf and compare against test data PTBS
@@ -117,7 +117,7 @@ def test_parse_snps(vcf_object, snp_reads_fd, snp_reads_d, requires_snps, requir
 
 
 
-@pytest.mark.skipif(pytest.config.getoption("nomigrations"), reason="No migrations, no view.")
+@pytest.mark.needs_migrations
 @pytest.mark.django_db
 def test_parse_vcf(vcf_object):
     for (l_id, bc_id), vcf in vcf_object.items():

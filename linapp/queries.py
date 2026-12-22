@@ -2,7 +2,7 @@ __author__ = 'ofirr'
 
 from collections import defaultdict
 
-from Bio.SeqUtils.MeltingTemp import Tm_staluc
+from utils.melting_temp import tm_staluc
 
 from targeted_enrichment.planning.models import Microsatellite, TargetEnrichment
 from wet_storage.models import SampleLocation
@@ -34,9 +34,9 @@ def get_targets_by_panel(panel):
                    tgt.chromosome.name,  # Chromosome
                    str(tgt.end_pos-tgt.start_pos),  # Length MS
                    te.left.sequence.sequence,  # Primer sequence -  Left
-                   str(Tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
+                   str(tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
                    te.right.sequence.sequence,  # Primer sequence -  Right
-                   str(Tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
+                   str(tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
                    str(te.passed_validation),
                    str(tgt.start_pos),  # Target location on Chromosome - start
                    str(tgt.end_pos),  # Target location on Chromosome - end
@@ -75,9 +75,9 @@ def get_targets_by_aar(aar_plate):
                        tgt.chromosome.name,  # Chromosome
                        str(tgt.end_pos-tgt.start_pos),  # Length MS
                        te.left.sequence.sequence,  # Primer sequence -  Left
-                       str(Tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
+                       str(tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
                        te.right.sequence.sequence,  # Primer sequence -  Right
-                       str(Tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
+                       str(tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
                        str(te.passed_validation),
                        str(tgt.start_pos),  # Target location on Chromosome - start
                        str(tgt.end_pos),  # Target location on Chromosome - end
@@ -172,9 +172,9 @@ def aggregate_reads_lists(mpx_calling):
 #                        tgt.chromosome.name,  # Chromosome
 #                        str(tgt.end_pos-tgt.start_pos),  # Length MS
 #                        te.left.sequence.sequence,  # Primer sequence -  Left
-#                        str(Tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
+#                        str(tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
 #                        te.right.sequence.sequence,  # Primer sequence -  Right
-#                        str(Tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
+#                        str(tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
 #                        str(te.passed_validation),
 #                        str(tgt.start_pos),  # Target location on Chromosome - start
 #                        str(tgt.end_pos),  # Target location on Chromosome - end
@@ -218,9 +218,9 @@ def aggregate_reads_lists(mpx_calling):
 #                    tgt.chromosome.name,  # Chromosome
 #                    str(tgt.end_pos-tgt.start_pos),  # Length MS
 #                    te.left.sequence.sequence,  # Primer sequence -  Left
-#                    str(Tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
+#                    str(tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
 #                    te.right.sequence.sequence,  # Primer sequence -  Right
-#                    str(Tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
+#                    str(tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
 #                    str(te.passed_validation),
 #                    str(tgt.start_pos),  # Target location on Chromosome - start
 #                    str(tgt.end_pos),  # Target location on Chromosome - end

@@ -18,7 +18,7 @@ class SearchMarginesDoesNotExist(Exception):
 
 
 class Assembly(models.Model):
-    taxa = models.ForeignKey(Taxa)
+    taxa = models.ForeignKey(Taxa, on_delete=models.CASCADE)
     name = models.CharField(max_length=50)
     friendly_name = models.CharField(max_length=50)
 
@@ -34,7 +34,7 @@ class Assembly(models.Model):
 
 class Chromosome(models.Model):
     name = models.CharField(max_length=50)
-    assembly = models.ForeignKey(Assembly)
+    assembly = models.ForeignKey(Assembly, on_delete=models.CASCADE)
     sequence_length = models.IntegerField(null=True)
     cyclic = models.BooleanField()
 
@@ -53,8 +53,8 @@ class Chromosome(models.Model):
            and stop > 0 \
            and start <= stop \
            and stop <= self.sequence_length:
-            with open(self.get_abs_path(), 'r+b') as f:
-                mm = mmap.mmap(f.fileno(), 0)
+            with open(self.get_abs_path(), 'rb') as f, \
+                    mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:
                 return mm[start-1:stop].decode("ASCII").upper()
         if self.cyclic:
             if start > self.sequence_length:
@@ -92,7 +92,7 @@ class Chromosome(models.Model):
 
 
 class DNASliceBase(models.Model):
-    chromosome = models.ForeignKey(Chromosome)
+    chromosome = models.ForeignKey(Chromosome, on_delete=models.CASCADE)
     # TODO: decide indexing method
     start_pos = models.IntegerField(db_index=True)
     end_pos = models.IntegerField(db_index=True)
@@ -192,8 +192,11 @@ class DNASlice(DNASliceBase):
         unique_together = [
             ("chromosome", "start_pos", "end_pos"),
         ]
-        index_together = [
-            ("chromosome", "start_pos", "end_pos"),
+        indexes = [
+            models.Index(
+                fields=["chromosome", "start_pos", "end_pos"],
+                name="dnaslice_chr_pos_idx",
+            ),
         ]
         ordering = ["chromosome", "start_pos", "end_pos"]
 
@@ -234,8 +237,11 @@ class RestrictionSiteDNASlice(DNASliceBase):
         unique_together = [
             ("chromosome", "start_pos", "end_pos"),
         ]
-        index_together = [
-            ("chromosome", "start_pos", "end_pos"),
+        indexes = [
+            models.Index(
+                fields=["chromosome", "start_pos", "end_pos"],
+                name="rs_dnaslice_chr_pos_idx",
+            ),
         ]
         ordering = ["chromosome", "start_pos", "end_pos"]
 
@@ -257,7 +263,7 @@ class RestrictionSiteDNASlice_Overlaps(models.Model):
 
 
 class DupSlice(models.Model):
-    slice = models.ForeignKey(DNASlice)
+    slice = models.ForeignKey(DNASlice, on_delete=models.CASCADE)
     strand = models.CharField(max_length=1)
     uid = models.IntegerField()
 

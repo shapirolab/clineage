@@ -3,7 +3,7 @@ import csv
 import seaborn as sns  # development
 from collections import defaultdict
 
-from django.utils.encoding import smart_text
+from django.utils.encoding import smart_str
 from django.contrib.auth.models import User
 
 from targeted_enrichment.planning.models import Microsatellite, SNP
@@ -30,44 +30,44 @@ def query_panel(panel_name='all'):
 
 def get_rowdict(target, ms, snp, ter, amplicon, panel, mx):
     return {
-            'MS ID': smart_text(ms.id if ms is not None else ''),
-            'SNP ID': smart_text(snp.id if snp is not None else ''),
-            'Target ID': smart_text(target.id if target is not None else ''),
-            'Old Adam TEpk': smart_text(ter.old_adam_te_pk),
-            'TER ID':smart_text(ter.id),
-            'Amplicon ID': smart_text(amplicon.id),
-            'Basic Unit size': smart_text(ms.repeat_unit_len if ms is not None else ''),
-            'Expected Number of repeats': smart_text(ms.repeat_number if ms is not None else ''),
-            'Basic Unit Type': smart_text(ms.repeat_unit_type if ms is not None else ''),
-            'SNP Sequence': smart_text(snp.slice.sequence.seq.decode('utf-8') if snp is not None else ''),
-            'SNP modified': smart_text(snp.modified if snp is not None else ''),
-            'Chromosome': smart_text(ter.left_primer.ugs.slice.chromosome.name),
-            'Length MS': smart_text(abs(ms.slice.end_pos - ms.slice.start_pos) if ms is not None else ''),
-            'Target sequence': smart_text(target.slice.sequence.seq.decode('utf-8') if target is not None else ''),
-            'Primer sequence - Fw': smart_text(ter.left_primer.sequence.seq.decode('utf-8') \
+            'MS ID': smart_str(ms.id if ms is not None else ''),
+            'SNP ID': smart_str(snp.id if snp is not None else ''),
+            'Target ID': smart_str(target.id if target is not None else ''),
+            'Old Adam TEpk': smart_str(ter.old_adam_te_pk),
+            'TER ID':smart_str(ter.id),
+            'Amplicon ID': smart_str(amplicon.id),
+            'Basic Unit size': smart_str(ms.repeat_unit_len if ms is not None else ''),
+            'Expected Number of repeats': smart_str(ms.repeat_number if ms is not None else ''),
+            'Basic Unit Type': smart_str(ms.repeat_unit_type if ms is not None else ''),
+            'SNP Sequence': smart_str(snp.slice.sequence.seq.decode('utf-8') if snp is not None else ''),
+            'SNP modified': smart_str(snp.modified if snp is not None else ''),
+            'Chromosome': smart_str(amplicon.slice.chromosome.name),
+            'Length MS': smart_str(abs(ms.slice.end_pos - ms.slice.start_pos) if ms is not None else ''),
+            'Target sequence': smart_str(target.slice.sequence.seq.decode('utf-8') if target is not None else ''),
+            'Primer sequence - Fw': smart_str(ter.left_primer.sequence.seq.decode('utf-8') \
                        if type(panel) == PCR1Panel else ter.padlock.left_ugs.sequence.seq.decode('utf-8')),
-            'Primer sequence -  Rev': smart_text(ter.right_primer.sequence.seq.decode('utf-8')\
+            'Primer sequence -  Rev': smart_str(ter.right_primer.sequence.seq.decode('utf-8')\
                        if type(panel) == PCR1Panel else ter.padlock.right_ugs.sequence.seq.decode('utf-8')),
-            'Target location on Chromosome - start': smart_text(ter.te.left.slice.start_pos),
-            'Target location on Chromosome - end': smart_text(ter.te.right.slice.end_pos),
-            'Fw primer location on Chromosome - start': smart_text(ter.left_primer.ugs.slice.start_pos \
+            'Target location on Chromosome - start': smart_str(ter.te.left.slice.start_pos),
+            'Target location on Chromosome - end': smart_str(ter.te.right.slice.end_pos),
+            'Fw primer location on Chromosome - start': smart_str(ter.left_primer.ugs.slice.start_pos \
                         if type(panel)== PCR1Panel else ter.padlock.left_ugs.slice.start_pos),
-            'Fw primer location on Chromosome - end': smart_text(ter.left_primer.ugs.slice.end_pos \
+            'Fw primer location on Chromosome - end': smart_str(ter.left_primer.ugs.slice.end_pos \
                         if type(panel) == PCR1Panel else ter.padlock.left_ugs.slice.end_pos),
-            'Rev primer location on Chromosome - start': smart_text(ter.right_primer.ugs.slice.start_pos \
+            'Rev primer location on Chromosome - start': smart_str(ter.right_primer.ugs.slice.start_pos \
                         if type(panel) == PCR1Panel else ter.padlock.right_ugs.slice.start_pos),
-            'Rev primer location on Chromosome - end': smart_text(ter.right_primer.ugs.slice.end_pos \
+            'Rev primer location on Chromosome - end': smart_str(ter.right_primer.ugs.slice.end_pos \
                         if type(panel) == PCR1Panel else ter.padlock.right_ugs.slice.end_pos),
-            'Amplicon location on Chromosome - start': smart_text(amplicon.slice.start_pos,),
-            'Amplicon location on Chromosome - end': smart_text(amplicon.slice.end_pos),
-            'Amplicon Sequence': smart_text(amplicon.slice.sequence.seq.decode('utf-8')),
-            'MS location on Chromosome - start': smart_text(ms.slice.start_pos if ms is not None else ''),
-            'MS location on Chromosome - end': smart_text(ms.slice.end_pos if ms is not None else ''),
-            'SNP location on the Chromosome':smart_text(snp.slice.start_pos if snp is not None else ''),
-            'Mpx groups names': smart_text(mx.name if type(panel) == PCR1Panel else ''),
-            'Mpx group size': smart_text(len(mx.ters.select_subclasses()) if type(panel) == PCR1Panel else ''),
-            'Mixs groups names':smart_text(mx.name if type(panel) == OM6Panel else ''),
-            'Mixs group size': smart_text(len(mx.ters.select_subclasses()) if type(panel) == OM6Panel else '')
+            'Amplicon location on Chromosome - start': smart_str(amplicon.slice.start_pos,),
+            'Amplicon location on Chromosome - end': smart_str(amplicon.slice.end_pos),
+            'Amplicon Sequence': smart_str(amplicon.slice.sequence.seq.decode('utf-8')),
+            'MS location on Chromosome - start': smart_str(ms.slice.start_pos if ms is not None else ''),
+            'MS location on Chromosome - end': smart_str(ms.slice.end_pos if ms is not None else ''),
+            'SNP location on the Chromosome':smart_str(snp.slice.start_pos if snp is not None else ''),
+            'Mpx groups names': smart_str(mx.name if type(panel) == PCR1Panel else ''),
+            'Mpx group size': smart_str(len(mx.ters.select_subclasses()) if type(panel) == PCR1Panel else ''),
+            'Mixs groups names':smart_str(mx.name if type(panel) == OM6Panel else ''),
+            'Mixs group size': smart_str(len(mx.ters.select_subclasses()) if type(panel) == OM6Panel else '')
         }
 
 

@@ -47,7 +47,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='target',
             name='new_target',
-            field=models.ForeignKey(to='planning.Target', null=True),
+            field=models.ForeignKey(to='planning.Target', null=True, on_delete=models.CASCADE),
         ),
         # GFK style.
         migrations.AddField(
@@ -70,7 +70,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='targetenrichment',
             name='new_te',
-            field=models.ForeignKey(to='planning.TargetEnrichment', null=True),
+            field=models.ForeignKey(to='planning.TargetEnrichment', null=True, on_delete=models.CASCADE),
         ),
         # GFK style.
         migrations.AddField(

@@ -140,7 +140,7 @@ def requires_snp_targets(slice_snp_1_target_a, slice_snp_1_target_b, slice_snp_2
 @pytest.fixture()
 def amplicon_collection(requires_amplicons):
     ac = AmpliconCollection.objects.create()
-    ac.amplicons = list(PlainTargetedAmplicon.objects.all())
+    ac.amplicons.set(list(PlainTargetedAmplicon.objects.all()))
     ac.save()
     # So our objects don't have "special" objects in fields
     ac = AmpliconCollection.objects.get(pk=ac.pk)
@@ -150,7 +150,7 @@ def amplicon_collection(requires_amplicons):
 @pytest.fixture()
 def ac_134(requires_amplicons):
     ac = AmpliconCollection.objects.create()
-    ac.amplicons = list(PlainTargetedAmplicon.objects.filter(id__in=[1, 3, 4]))
+    ac.amplicons.set(list(PlainTargetedAmplicon.objects.filter(id__in=[1, 3, 4])))
     ac.save()
     # So our objects don't have "special" objects in fields
     ac = AmpliconCollection.objects.get(pk=ac.pk)
@@ -166,7 +166,7 @@ def snp_1234(requires_snp_amplicons):
     l.append(PlainTargetedAmplicon.objects.get(id=31584))
     l.append(PlainTargetedAmplicon.objects.get(id=8))
     l.append(UMITargetedAmplicon.objects.get(id=7))
-    snp_example.amplicons = l
+    snp_example.amplicons.set(l)
     snp_example.save()
     # So our objects don't have "special" objects in fields
     ac = AmpliconCollection.objects.get(pk=snp_example.pk)

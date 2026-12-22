@@ -20,8 +20,8 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
-                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor2Cuts')),
-                ('ugs', models.ForeignKey(to='planning.UGSMinus')),
+                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor2Cuts', on_delete=models.CASCADE)),
+                ('ugs', models.ForeignKey(to='planning.UGSMinus', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -33,8 +33,8 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
-                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor1Cuts')),
-                ('ugs', models.ForeignKey(to='planning.UGSPlus')),
+                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor1Cuts', on_delete=models.CASCADE)),
+                ('ugs', models.ForeignKey(to='planning.UGSPlus', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -46,9 +46,9 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
-                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor2Cuts')),
+                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor2Cuts', on_delete=models.CASCADE)),
                 ('tag', models.CharField(max_length=1)),
-                ('ugs', models.ForeignKey(to='planning.UGSMinus')),
+                ('ugs', models.ForeignKey(to='planning.UGSMinus', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -60,9 +60,9 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
-                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor1Cuts')),
+                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor1Cuts', on_delete=models.CASCADE)),
                 ('tag', models.CharField(max_length=1)),
-                ('ugs', models.ForeignKey(to='planning.UGSPlus')),
+                ('ugs', models.ForeignKey(to='planning.UGSPlus', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -74,9 +74,9 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
-                ('barcode', models.ForeignKey(to='parts.DNABarcode2')),
-                ('ifca', models.ForeignKey(to='parts.IlluminaFlowCellAdaptor2')),
-                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor2Cuts')),
+                ('barcode', models.ForeignKey(to='parts.DNABarcode2', on_delete=models.CASCADE)),
+                ('ifca', models.ForeignKey(to='parts.IlluminaFlowCellAdaptor2', on_delete=models.CASCADE)),
+                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor2Cuts', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -88,9 +88,9 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
-                ('barcode', models.ForeignKey(to='parts.DNABarcode1')),
-                ('ifca', models.ForeignKey(to='parts.IlluminaFlowCellAdaptor1')),
-                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor1Cuts')),
+                ('barcode', models.ForeignKey(to='parts.DNABarcode1', on_delete=models.CASCADE)),
+                ('ifca', models.ForeignKey(to='parts.IlluminaFlowCellAdaptor1', on_delete=models.CASCADE)),
+                ('irac', models.ForeignKey(to='parts.IlluminaReadingAdaptor1Cuts', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -102,7 +102,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
-                ('ugs', models.ForeignKey(to='planning.UGSMinus')),
+                ('ugs', models.ForeignKey(to='planning.UGSMinus', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -114,7 +114,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
-                ('ugs', models.ForeignKey(to='planning.UGSPlus')),
+                ('ugs', models.ForeignKey(to='planning.UGSPlus', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -125,31 +125,31 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='pcr1plusprimer',
             name='old_primer',
-            field=models.ForeignKey(to='linapp.Primer', null=True),
+            field=models.ForeignKey(to='linapp.Primer', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='pcr1minusprimer',
             name='old_primer',
-            field=models.ForeignKey(to='linapp.Primer', null=True),
+            field=models.ForeignKey(to='linapp.Primer', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='pcr1withcompanytagplusprimer',
             name='old_primer',
-            field=models.ForeignKey(to='linapp.Primer', null=True),
+            field=models.ForeignKey(to='linapp.Primer', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='pcr1withcompanytagminusprimer',
             name='old_primer',
-            field=models.ForeignKey(to='linapp.Primer', null=True),
+            field=models.ForeignKey(to='linapp.Primer', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='targetednotailplusprimer',
             name='old_primer',
-            field=models.ForeignKey(to='linapp.Primer', null=True),
+            field=models.ForeignKey(to='linapp.Primer', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='targetednotailminusprimer',
             name='old_primer',
-            field=models.ForeignKey(to='linapp.Primer', null=True),
+            field=models.ForeignKey(to='linapp.Primer', null=True, on_delete=models.CASCADE),
         ),
     ]

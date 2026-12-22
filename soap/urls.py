@@ -28,11 +28,11 @@
 # EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
-from django.conf.urls import patterns, include, url
+from django.urls import re_path
 
-urlpatterns = patterns('',
-    url(r'^hello_world/','soap.views.hello_world_service'),
-    url(r'^hello_world/service.wsdl','soap.views.hello_world_service'),
-    url(r'^targets/','soap.views.niki_service'),
-    url(r'^targets/service.wsdl','soap.views.niki_service'),
-)
+from soap.views import hello_world_service, niki_service
+
+urlpatterns = [
+    re_path(r'^hello_world/', hello_world_service),
+    re_path(r'^targets/', niki_service),
+]

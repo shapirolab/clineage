@@ -3,7 +3,7 @@
 from __future__ import unicode_literals
 
 from Bio import SeqIO
-from frogress import bar
+from tqdm import tqdm as bar
 
 from django.db import migrations, models
 

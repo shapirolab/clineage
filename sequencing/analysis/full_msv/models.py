@@ -12,7 +12,7 @@ from targeted_enrichment.amplicons.models import Amplicon, AmpliconCollection
 
 
 class FullMSVMergedReads(PearOutputMixin):
-    sample_reads = models.ForeignKey(SampleReads, unique=True)
+    sample_reads = models.ForeignKey(SampleReads, unique=True, on_delete=models.CASCADE)
     _num_reads_M = models.PositiveIntegerField(null=True, default=None)
     _num_reads_F = models.PositiveIntegerField(null=True, default=None)
     INCLUDED_READS_OPTIONS = (('M', 'Only merged'),
@@ -53,7 +53,7 @@ post_delete_files(FullMSVMergedReads)
 
 
 class FullMSVMergedReadsPart(models.Model):
-    merged_reads = models.ForeignKey(FullMSVMergedReads)
+    merged_reads = models.ForeignKey(FullMSVMergedReads, on_delete=models.CASCADE)
     fastq_part = models.FilePathField(max_length=200)
     start_row = models.IntegerField()
     rows = models.IntegerField()
@@ -73,14 +73,17 @@ post_delete_files(FullMSVMergedReadsPart)
 
 
 class FullMSVariations(BowtieIndexMixin):
-    amplicon_collection = models.ForeignKey(AmpliconCollection)
+    amplicon_collection = models.ForeignKey(AmpliconCollection, on_delete=models.CASCADE)
     padding = models.PositiveIntegerField()
     microsatellites_version = models.IntegerField()
 
     class Meta:
-        index_together = (
-            ("amplicon_collection", "padding", "microsatellites_version"),
-        )
+        indexes = [
+            models.Index(
+                fields=["amplicon_collection", "padding", "microsatellites_version"],
+                name="fmsv_variations_idx",
+            ),
+        ]
         unique_together = (
             ("amplicon_collection", "padding", "microsatellites_version"),
         )
@@ -92,9 +95,9 @@ post_delete_files(FullMSVariations)
 
 
 class FullMSVAssignmentPart(models.Model):
-    merged_reads_part = models.ForeignKey(FullMSVMergedReadsPart)
+    merged_reads_part = models.ForeignKey(FullMSVMergedReadsPart, on_delete=models.CASCADE)
     assignment_bam = models.FilePathField(max_length=200)
-    ms_variations = models.ForeignKey(FullMSVariations)
+    ms_variations = models.ForeignKey(FullMSVariations, on_delete=models.CASCADE)
 
     class Meta:
         unique_together = (
@@ -116,9 +119,9 @@ post_delete_files(FullMSVAssignmentPart)
 
 
 class FullMSVAssignment(models.Model):
-    merged_reads = models.ForeignKey(FullMSVMergedReads)
+    merged_reads = models.ForeignKey(FullMSVMergedReads, on_delete=models.CASCADE)
     sorted_assignment_bam = models.FilePathField(max_length=200)
-    ms_variations = models.ForeignKey(FullMSVariations)
+    ms_variations = models.ForeignKey(FullMSVariations, on_delete=models.CASCADE)
     separation_finished = models.BooleanField(default=False)
 
     class Meta:
@@ -141,16 +144,19 @@ post_delete_files(FullMSVAssignment)
 
 
 class FullMSVHistogram(Histogram):
-    assignment = models.ForeignKey(FullMSVAssignment)
-    amplicon_copy = models.ForeignKey(Amplicon)  # to allow unique and index together, amplicon field and assignment field must reside on the same table
+    assignment = models.ForeignKey(FullMSVAssignment, on_delete=models.CASCADE)
+    amplicon_copy = models.ForeignKey(Amplicon, on_delete=models.CASCADE)  # to allow unique and index together, amplicon field and assignment field must reside on the same table
 
     def __str__(self):
         return "{}".format(self.assignment)
 
     class Meta:
-        index_together = (
-            ("amplicon_copy", "assignment"),
-        )
+        indexes = [
+            models.Index(
+                fields=["amplicon_copy", "assignment"],
+                name="fmsv_histogram_idx",
+            ),
+        ]
         unique_together = (
             ("amplicon_copy", "assignment"),
         )

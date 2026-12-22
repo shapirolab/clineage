@@ -74,7 +74,7 @@ class Migration(migrations.Migration):
                 ('born', models.DateTimeField(null=True, blank=True)),
                 ('comment', models.TextField(null=True, blank=True)),
                 ('sacrificed', models.DateTimeField(null=True, blank=True)),
-                ('background', models.ForeignKey(blank=True, to='sampling.GeneticBackground', null=True)),
+                ('background', models.ForeignKey(blank=True, to='sampling.GeneticBackground', null=True, on_delete=models.CASCADE)),
             ],
         ),
         migrations.CreateModel(
@@ -129,106 +129,106 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='CellSelector',
             fields=[
-                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='sampling.SamplingEvent')),
-                ('coordinates', models.ForeignKey(blank=True, to='sampling.Coordinates', null=True)),
+                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='sampling.SamplingEvent', on_delete=models.CASCADE)),
+                ('coordinates', models.ForeignKey(blank=True, to='sampling.Coordinates', null=True, on_delete=models.CASCADE)),
             ],
             bases=('sampling.samplingevent',),
         ),
         migrations.CreateModel(
             name='FACS',
             fields=[
-                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='sampling.SamplingEvent')),
-                ('marker', models.ForeignKey(to='sampling.FACSMarker')),
+                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='sampling.SamplingEvent', on_delete=models.CASCADE)),
+                ('marker', models.ForeignKey(to='sampling.FACSMarker', on_delete=models.CASCADE)),
             ],
             bases=('sampling.samplingevent',),
         ),
         migrations.CreateModel(
             name='LaserCapture',
             fields=[
-                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='sampling.SamplingEvent')),
-                ('coordinates', models.ForeignKey(blank=True, to='sampling.Coordinates', null=True)),
+                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='sampling.SamplingEvent', on_delete=models.CASCADE)),
+                ('coordinates', models.ForeignKey(blank=True, to='sampling.Coordinates', null=True, on_delete=models.CASCADE)),
             ],
             bases=('sampling.samplingevent',),
         ),
         migrations.AddField(
             model_name='samplingevent',
             name='extraction',
-            field=models.ForeignKey(to='sampling.Extraction'),
+            field=models.ForeignKey(to='sampling.Extraction', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='samplingevent',
             name='user',
-            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True),
+            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='individual',
             name='location',
-            field=models.ForeignKey(blank=True, to='sampling.Location', null=True),
+            field=models.ForeignKey(blank=True, to='sampling.Location', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='individual',
             name='partner',
-            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True),
+            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='individual',
             name='taxa',
-            field=models.ForeignKey(to='misc.Taxa'),
+            field=models.ForeignKey(to='misc.Taxa', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='extractionevent',
             name='individual',
-            field=models.ForeignKey(to='sampling.Individual'),
+            field=models.ForeignKey(to='sampling.Individual', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='extractionevent',
             name='location',
-            field=models.ForeignKey(blank=True, to='sampling.Location', null=True),
+            field=models.ForeignKey(blank=True, to='sampling.Location', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='extractionevent',
             name='user_documented',
-            field=models.ForeignKey(related_name='+', to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(related_name='+', to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='extractionevent',
             name='user_performed',
-            field=models.ForeignKey(related_name='+', to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(related_name='+', to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='extraction',
             name='extraction_event',
-            field=models.ForeignKey(to='sampling.ExtractionEvent'),
+            field=models.ForeignKey(to='sampling.ExtractionEvent', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='extraction',
             name='organ',
-            field=models.ForeignKey(to='sampling.Organ'),
+            field=models.ForeignKey(to='sampling.Organ', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='extraction',
             name='tissue',
-            field=models.ForeignKey(to='sampling.Tissue'),
+            field=models.ForeignKey(to='sampling.Tissue', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='cell',
             name='composition',
-            field=models.ForeignKey(to='sampling.SampleComposition'),
+            field=models.ForeignKey(to='sampling.SampleComposition', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='cell',
             name='individual',
-            field=models.ForeignKey(to='sampling.Individual'),
+            field=models.ForeignKey(to='sampling.Individual', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='cell',
             name='sampling',
-            field=models.ForeignKey(to='sampling.SamplingEvent', null=True),
+            field=models.ForeignKey(to='sampling.SamplingEvent', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='cell',
             name='status',
-            field=models.ForeignKey(blank=True, to='sampling.SampleStatus', null=True),
+            field=models.ForeignKey(blank=True, to='sampling.SampleStatus', null=True, on_delete=models.CASCADE),
         ),
     ]
 

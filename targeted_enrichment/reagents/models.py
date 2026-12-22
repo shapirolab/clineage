@@ -31,9 +31,9 @@ class TargetEnrichmentFailureType(models.Model):
 
 
 class TargetedEnrichmentReagent(models.Model):
-    te = models.ForeignKey(TargetEnrichment)  # TODO: maybe kill?
-    passed_validation = models.NullBooleanField()
-    validation_failure = models.ForeignKey(TargetEnrichmentFailureType, null=True)
+    te = models.ForeignKey(TargetEnrichment, on_delete=models.CASCADE)  # TODO: maybe kill?
+    passed_validation = models.BooleanField(null=True)
+    validation_failure = models.ForeignKey(TargetEnrichmentFailureType, null=True, on_delete=models.CASCADE)
     validation_date = models.DateField(null=True, blank=True)
     comment = models.CharField(max_length=50, blank=True, null=True)
     physical_locations = fields.GenericRelation(SampleLocation,
@@ -57,39 +57,39 @@ class PCR1PrimerPairTERBase(TwoPrimersStrMixin, TargetedEnrichmentReagent):
 
 
 class PCR1PrimerPairTER(PCR1PrimerPairTERBase):
-    amplicon = models.ForeignKey(PlainTargetedAmplicon)
-    left_primer = models.ForeignKey(PCR1PlusPrimer)
-    right_primer = models.ForeignKey(PCR1MinusPrimer)
+    amplicon = models.ForeignKey(PlainTargetedAmplicon, on_delete=models.CASCADE)
+    left_primer = models.ForeignKey(PCR1PlusPrimer, on_delete=models.CASCADE)
+    right_primer = models.ForeignKey(PCR1MinusPrimer, on_delete=models.CASCADE)
 
 
 class PCR1WithCompanyTagPrimerPairTER(PCR1PrimerPairTERBase):
-    amplicon = models.ForeignKey(TargetedAmpliconWithCompanyTag)
-    left_primer = models.ForeignKey(PCR1WithCompanyTagPlusPrimer)
-    right_primer = models.ForeignKey(PCR1WithCompanyTagMinusPrimer)
+    amplicon = models.ForeignKey(TargetedAmpliconWithCompanyTag, on_delete=models.CASCADE)
+    left_primer = models.ForeignKey(PCR1WithCompanyTagPlusPrimer, on_delete=models.CASCADE)
+    right_primer = models.ForeignKey(PCR1WithCompanyTagMinusPrimer, on_delete=models.CASCADE)
 
 
 class PCR1PrimerPairTERDeprecated(PCR1PrimerPairTERBase): #TODO: kill?
-    amplicon = models.ForeignKey(PlainTargetedAmplicon)
-    left_primer = models.ForeignKey(PCR1PlusPrimer)
-    right_primer = models.ForeignKey(PCR1MinusPrimer)
+    amplicon = models.ForeignKey(PlainTargetedAmplicon, on_delete=models.CASCADE)
+    left_primer = models.ForeignKey(PCR1PlusPrimer, on_delete=models.CASCADE)
+    right_primer = models.ForeignKey(PCR1MinusPrimer, on_delete=models.CASCADE)
 
 
 class TargetedNoTailPrimerPairTER(TwoPrimersStrMixin, TargetedEnrichmentReagent):
-    amplicon = models.ForeignKey(PlainTargetedAmplicon)
-    left_primer = models.ForeignKey(TargetedNoTailPlusPrimer)
-    right_primer = models.ForeignKey(TargetedNoTailMinusPrimer)
+    amplicon = models.ForeignKey(PlainTargetedAmplicon, on_delete=models.CASCADE)
+    left_primer = models.ForeignKey(TargetedNoTailPlusPrimer, on_delete=models.CASCADE)
+    right_primer = models.ForeignKey(TargetedNoTailMinusPrimer, on_delete=models.CASCADE)
 
 
 class OM6PadlockTERBase(TargetedEnrichmentReagent):
-    amplicon = models.ForeignKey(UMITargetedAmplicon)
+    amplicon = models.ForeignKey(UMITargetedAmplicon, on_delete=models.CASCADE)
 
     def __str__(self):
         return "{}".format(self.padlock)
 
 
 class OM6PadlockTER(OM6PadlockTERBase):
-    padlock = models.ForeignKey(OM6Padlock)
+    padlock = models.ForeignKey(OM6Padlock, on_delete=models.CASCADE)
 
 
 class OM6PadlockTERDeprecated(OM6PadlockTERBase):
-    padlock = models.ForeignKey(OM6PadlockDeprecated)
+    padlock = models.ForeignKey(OM6PadlockDeprecated, on_delete=models.CASCADE)

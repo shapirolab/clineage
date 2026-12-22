@@ -18,7 +18,7 @@ class Migration(migrations.Migration):
                 ('start_pos', models.IntegerField(db_index=True)),
                 ('end_pos', models.IntegerField(db_index=True)),
                 ('_sequence', models.CharField(max_length=300, default=None, null=True)),
-                ('chromosome', models.ForeignKey(to='genomes.Chromosome')),
+                ('chromosome', models.ForeignKey(to='genomes.Chromosome', on_delete=models.CASCADE)),
             ],
         ),
     ]

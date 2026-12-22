@@ -27,7 +27,7 @@ def fmsv_reads_fd():
     return FlatDict(READS_DICT_FULL_MSV, [R1, R2, RM])
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def sample_reads_files_d(fmsv_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in fmsv_reads_fd.items():
@@ -43,7 +43,7 @@ def sample_reads_files_d(fmsv_reads_fd, temp_storage):
         os.unlink(f_d[R2])
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def sample_reads_d(sample_reads_files_d, demultiplexing, require_magicals):
     d = {}
     for (l_id, bc_id), f_d in sample_reads_files_d.items():
@@ -70,7 +70,7 @@ def sample_reads_d(sample_reads_files_d, demultiplexing, require_magicals):
         os.unlink(sr.fastq2)
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def fmsv_merged_reads_files_d(fmsv_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in fmsv_reads_fd.items():
@@ -97,7 +97,7 @@ def fmsv_merged_reads_files_d(fmsv_reads_fd, temp_storage):
         os.unlink(f_d[None])
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def fmsv_merged_reads_d(fmsv_merged_reads_files_d, sample_reads_d):
     d = {}
     for (l_id, bc_id), f_d in fmsv_merged_reads_files_d.items():
@@ -137,7 +137,7 @@ def fmsv_merged_reads_d(fmsv_merged_reads_files_d, sample_reads_d):
         os.rmdir(mr.pear_dump_dir)
 
 
-# @pytest.yield_fixture(scope="session")
+# @pytest.fixture(scope="session")
 # def fmsv_merged_reads_parts_files_d(fmsv_merged_reads_files_d, temp_storage):
 #     d = {}
 #     for l_id, l_d in fmsv_reads_fd.items():
@@ -159,7 +159,7 @@ def fmsv_merged_reads_d(fmsv_merged_reads_files_d, sample_reads_d):
 #         os.unlink(f_d[None])
 #
 #
-# @pytest.yield_fixture()
+# @pytest.fixture()
 # def fmsv_merged_reads_parts_d(fmsv_merged_reads_d, sample_reads_d):
 #     d = {}
 #     for (l_id, bc_id), mr in fmsv_merged_reads_d.items():
@@ -168,7 +168,7 @@ def fmsv_merged_reads_d(fmsv_merged_reads_files_d, sample_reads_d):
 #             # test_ms_variations_index
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def fmsv_amplicon_reads_files_d(fmsv_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in fmsv_reads_fd.items():
@@ -217,7 +217,7 @@ def amp_134_full_msv():
     return VARS_134
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def full_ms_variations(amp_134_full_msv, amplicon_collection, requires_microsatellites):
     padding = 50
     mss_version = 0
@@ -231,7 +231,7 @@ def unknown_fmsv_reads_fd():
     return FlatDict(UNKNOWN_READS_DICT_FULL_MSV, [R1, R2, RM])
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def unknown_sample_reads_files_d(unknown_fmsv_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in unknown_fmsv_reads_fd.items():
@@ -247,7 +247,7 @@ def unknown_sample_reads_files_d(unknown_fmsv_reads_fd, temp_storage):
         os.unlink(f_d[R2])
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def unknown_sample_reads_d(unknown_sample_reads_files_d, demultiplexing, require_magicals):
     d = {}
     for (l_id, bc_id), f_d in unknown_sample_reads_files_d.items():
@@ -273,7 +273,7 @@ def unknown_sample_reads_d(unknown_sample_reads_files_d, demultiplexing, require
         os.unlink(sr.fastq2)
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def unknown_fmsv_merged_reads_files_d(unknown_fmsv_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in unknown_fmsv_reads_fd.items():
@@ -300,7 +300,7 @@ def unknown_fmsv_merged_reads_files_d(unknown_fmsv_reads_fd, temp_storage):
         os.unlink(f_d[None])
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def unknown_fmsv_merged_reads_d(unknown_fmsv_merged_reads_files_d, sample_reads_d):
     d = {}
     for (l_id, bc_id), f_d in unknown_fmsv_merged_reads_files_d.items():

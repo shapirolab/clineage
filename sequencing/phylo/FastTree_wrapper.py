@@ -5,7 +5,7 @@ from sequencing.phylo.utils import fix_directories, add_root_to_dict
 
 symbols = ['A', 'R', 'N', 'D', 'C', 'Q', 'E', 'G', 'H', 'I', 'L', 'K', 'M', 'F', 'P', 'S', 'T', 'W', 'Y', 'V']
 symbol_map = {i+7: s for i, s in enumerate(symbols)}
-fasttree = local["/home/dcsoft/s/ron/usefull_apps/fasttree_new/FastTree"]
+fasttree = local["FastTree"]
 fasttree_trans_noa = fasttree['-trans', '/home/dcsoft/s/Ofir/noa_for_fasttree_scientific.mat']
 fasttree_pseudo = fasttree['-pseudo']
 fasttree_pseudo_trans_noa = fasttree_pseudo['-trans', '/home/dcsoft/s/Ofir/noa_for_fasttree_scientific.mat']

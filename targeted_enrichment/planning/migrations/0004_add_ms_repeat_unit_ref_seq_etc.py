@@ -7,7 +7,7 @@ from django.db import migrations, models
 import django.db.models.deletion
 from django.db import IntegrityError
 from utils.ms_utils import ms_type_permutations
-from frogress import bar
+from tqdm import tqdm as bar
 import os
 
 

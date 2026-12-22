@@ -65,13 +65,13 @@ class TargetedHeadMixin(object):
         return self.ugs.sequence
 
 class TargetedPlusPrimer(TargetedHeadMixin,BasePrimer,PlusStrandMixin):
-    ugs = models.ForeignKey(UGSPlus)
+    ugs = models.ForeignKey(UGSPlus, on_delete=models.CASCADE)
 
     class Meta:
         abstract = True
 
 class TargetedMinusPrimer(TargetedHeadMixin,BasePrimer,MinusStrandMixin):
-    ugs = models.ForeignKey(UGSMinus)
+    ugs = models.ForeignKey(UGSMinus, on_delete=models.CASCADE)
 
     class Meta:
         abstract = True
@@ -97,14 +97,14 @@ class PCR1PlusPrimer(PCR1TailMixin,TargetedPlusPrimer):
     Primer that prepends (part of) the Illumina Read Adaptor to a targeted
     amplicon, binding at the UGS leading to our target.
     """
-    iraft = models.ForeignKey(IlluminaReadingAdaptor1ForTail)
+    iraft = models.ForeignKey(IlluminaReadingAdaptor1ForTail, on_delete=models.CASCADE)
 
 class PCR1MinusPrimer(PCR1TailMixin,TargetedMinusPrimer):
     """
     Primer that appends (part of) the Illumina Read Adaptor to a targeted
     amplicon, binding at the (rev-comp) UGS following our target.
     """
-    iraft = models.ForeignKey(IlluminaReadingAdaptor2ForTail)
+    iraft = models.ForeignKey(IlluminaReadingAdaptor2ForTail, on_delete=models.CASCADE)
 
 class PCR1WithCompanyTagTailMixin(object):
     @property
@@ -118,7 +118,7 @@ class PCR1WithCompanyTagPlusPrimer(PCR1WithCompanyTagTailMixin,TargetedPlusPrime
     at the UGS leading to our target.
     """
     tag = models.CharField(max_length=1) # DNAField
-    iraft = models.ForeignKey(IlluminaReadingAdaptor1ForTail)
+    iraft = models.ForeignKey(IlluminaReadingAdaptor1ForTail, on_delete=models.CASCADE)
 
 class PCR1WithCompanyTagMinusPrimer(PCR1WithCompanyTagTailMixin,TargetedMinusPrimer):
     """
@@ -127,7 +127,7 @@ class PCR1WithCompanyTagMinusPrimer(PCR1WithCompanyTagTailMixin,TargetedMinusPri
     at the (rev-comp) UGS following our target.
     """
     tag = models.CharField(max_length=1) # DNAField
-    iraft = models.ForeignKey(IlluminaReadingAdaptor2ForTail)
+    iraft = models.ForeignKey(IlluminaReadingAdaptor2ForTail, on_delete=models.CASCADE)
 
 class PCR2Mixin(object):
     @property
@@ -144,18 +144,18 @@ class PCR2PlusPrimer(PCR2Mixin,BasePrimer,PlusStrandMixin):
     Primer that binds at (some of) the Illumina Read Adaptor, prepends the
     rest, the DNA barcode, and the Illumina FlowCell Adaptors.
     """
-    irafh = models.ForeignKey(IlluminaReadingAdaptor1ForHead)
-    barcode = models.ForeignKey(DNABarcode1)
-    ifca = models.ForeignKey(IlluminaFlowCellAdaptor1)
+    irafh = models.ForeignKey(IlluminaReadingAdaptor1ForHead, on_delete=models.CASCADE)
+    barcode = models.ForeignKey(DNABarcode1, on_delete=models.CASCADE)
+    ifca = models.ForeignKey(IlluminaFlowCellAdaptor1, on_delete=models.CASCADE)
 
 class PCR2MinusPrimer(PCR2Mixin,BasePrimer,MinusStrandMixin):
     """
     Primer that binds at (some of) the Illumina Read Adaptor, appends the
     rest, the DNA barcode, and the Illumina FlowCell Adaptors.
     """
-    irafh = models.ForeignKey(IlluminaReadingAdaptor2ForHead)
-    barcode = models.ForeignKey(DNABarcode2)
-    ifca = models.ForeignKey(IlluminaFlowCellAdaptor2)
+    irafh = models.ForeignKey(IlluminaReadingAdaptor2ForHead, on_delete=models.CASCADE)
+    barcode = models.ForeignKey(DNABarcode2, on_delete=models.CASCADE)
+    ifca = models.ForeignKey(IlluminaFlowCellAdaptor2, on_delete=models.CASCADE)
 
 
 class PadlockPrepCommonPrimers(models.Model):
@@ -163,11 +163,11 @@ class PadlockPrepCommonPrimers(models.Model):
     Collection of generic adaptors on each end, for amplification from oligomix.
     """
     name = models.CharField(max_length=50)
-    left_amp_primer_part1 = models.ForeignKey(PadlockAmplificationPlusPrimerPart1)
-    left_amp_primer_part2 = models.ForeignKey(PadlockAmplificationPlusPrimerPart2)
-    right_amp_primer_part1 = models.ForeignKey(PadlockAmplificationMinusPrimerPart1)
-    right_amp_primer_part2 = models.ForeignKey(PadlockAmplificationMinusPrimerPart2)
-    restriction_enzyme = models.ForeignKey(RestrictionEnzyme)
+    left_amp_primer_part1 = models.ForeignKey(PadlockAmplificationPlusPrimerPart1, on_delete=models.CASCADE)
+    left_amp_primer_part2 = models.ForeignKey(PadlockAmplificationPlusPrimerPart2, on_delete=models.CASCADE)
+    right_amp_primer_part1 = models.ForeignKey(PadlockAmplificationMinusPrimerPart1, on_delete=models.CASCADE)
+    right_amp_primer_part2 = models.ForeignKey(PadlockAmplificationMinusPrimerPart2, on_delete=models.CASCADE)
+    restriction_enzyme = models.ForeignKey(RestrictionEnzyme, on_delete=models.CASCADE)
 
     class Meta:
         unique_together = (
@@ -188,7 +188,7 @@ class BasePadlockPrep(models.Model):
     Contains generic adaptors on each end, for amplification from oligomix.
     """
     name = models.CharField(max_length=50)
-    primers = models.ForeignKey(PadlockPrepCommonPrimers)
+    primers = models.ForeignKey(PadlockPrepCommonPrimers, on_delete=models.CASCADE)
     # padlock = models.ForeignKey(BasePadlock)
     physical_locations = fields.GenericRelation(SampleLocation,
                                              content_type_field='content_type',
@@ -212,8 +212,8 @@ class BasePadlockPrep(models.Model):
 
 
 class TargetedPadlock(models.Model):
-    left_ugs = models.ForeignKey(UGSPlus)
-    right_ugs = models.ForeignKey(UGSMinus)
+    left_ugs = models.ForeignKey(UGSPlus, on_delete=models.CASCADE)
+    right_ugs = models.ForeignKey(UGSMinus, on_delete=models.CASCADE)
 
     def __str__(self):
         return "{}-P-{}".format(self.left_ugs, self.right_ugs)
@@ -223,8 +223,8 @@ class TargetedPadlock(models.Model):
 
 
 class OM6Padlock(TargetedPadlock):
-    ira1ft = models.ForeignKey(IlluminaReadingAdaptor1ForTail)
-    ira2ft = models.ForeignKey(IlluminaReadingAdaptor2ForTail)
+    ira1ft = models.ForeignKey(IlluminaReadingAdaptor1ForTail, on_delete=models.CASCADE)
+    ira2ft = models.ForeignKey(IlluminaReadingAdaptor2ForTail, on_delete=models.CASCADE)
     umi_length = models.PositiveSmallIntegerField()
 
     @property
@@ -238,12 +238,12 @@ class OM6Padlock(TargetedPadlock):
 
 
 class OM6Prep(BasePadlockPrep):
-    padlock = models.ForeignKey(OM6Padlock)
+    padlock = models.ForeignKey(OM6Padlock, on_delete=models.CASCADE)
 
 
 class OM6PadlockDeprecated(TargetedPadlock):
-    ira1ft = models.ForeignKey(IlluminaReadingAdaptor1ForTail)
-    ira2ft = models.ForeignKey(IlluminaReadingAdaptor2ForTail)
+    ira1ft = models.ForeignKey(IlluminaReadingAdaptor1ForTail, on_delete=models.CASCADE)
+    ira2ft = models.ForeignKey(IlluminaReadingAdaptor2ForTail, on_delete=models.CASCADE)
     umi_length = models.PositiveSmallIntegerField()
 
     @property
@@ -257,4 +257,4 @@ class OM6PadlockDeprecated(TargetedPadlock):
 
 
 class OM6PrepDeprecated(BasePadlockPrep):
-    padlock = models.ForeignKey(OM6PadlockDeprecated)
+    padlock = models.ForeignKey(OM6PadlockDeprecated, on_delete=models.CASCADE)

@@ -4,7 +4,7 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.dispatch import receiver
 from django.db.models.signals import post_save
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 from django.conf import settings
 
 from mptt.models import MPTTModel, TreeForeignKey
@@ -34,7 +34,7 @@ class LineageRole(models.Model):
         return LineageRole(name = 'Empty', read = True, write = True, delete = True)
 ### -------------------------------------------------------------------------------------
 class UserProfile(models.Model):
-    user = models.OneToOneField(User)
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
     institute = models.CharField(max_length=50)
     comment = models.TextField()
     def create_user_profile(sender, instance, created, **kwargs):
@@ -58,7 +58,7 @@ class Protocol(models.Model):
     abstract = models.TextField()
     fulldescription = models.TextField()
     kit = models.CharField(max_length=100, null=True, blank=True)
-    type = models.ForeignKey(ProtocolType)
+    type = models.ForeignKey(ProtocolType, on_delete=models.CASCADE)
     file = models.FilePathField(null=True, blank=True)
 
     def __str__(self):
@@ -77,7 +77,7 @@ def sampling_event_path(self, filename):
 ###----------------------------------------------------------------------------------------
 class UserReport(models.Model):
     cells = models.ManyToManyField('sampling.Cell')
-    partner = models.ForeignKey(User, null=True)
+    partner = models.ForeignKey(User, null=True, on_delete=models.CASCADE)
     individual = models.ManyToManyField('sampling.Individual')
     creation_date = models.DateField(auto_now_add=True) #Automatically set the field to now when the object is first created.
 
@@ -95,15 +95,14 @@ class UserReport(models.Model):
             if not user_report.partner and partner:
                 user_report.partner = partner
                 user_report.save()
-            if not user_report.individual and individual:
-                user_report.individual = individual
-                user_report.save()
+            if individual and not user_report.individual.exists():
+                user_report.individual.set(individual)
             return user_report
         else:
             if not cells:
                 raise
             ur = UserReport.objects.create(partner=partner)
-            ur.individual = individual
-            ur.cells = cells
+            ur.individual.set(individual or [])
+            ur.cells.set(cells)
             return ur
 

@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
                 ('friendly_name', models.CharField(max_length=50)),
-                ('taxa', models.ForeignKey(to='misc.Taxa')),
+                ('taxa', models.ForeignKey(to='misc.Taxa', on_delete=models.CASCADE)),
             ],
             options={
                 'verbose_name_plural': 'Assemblies',
@@ -33,7 +33,7 @@ class Migration(migrations.Migration):
                 ('name', models.CharField(max_length=50)),
                 ('sequence_length', models.IntegerField(null=True)),
                 ('cyclic', models.BooleanField()),
-                ('assembly', models.ForeignKey(to='genomes.Assembly')),
+                ('assembly', models.ForeignKey(to='genomes.Assembly', on_delete=models.CASCADE)),
             ],
         ),
     ]

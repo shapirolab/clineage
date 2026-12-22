@@ -2,7 +2,7 @@
 # Generated manually, in form of Django 1.9.4 on 2016-05-02 19:56
 from __future__ import unicode_literals
 
-from frogress import bar
+from tqdm import tqdm as bar
 
 from django.db import migrations, models
 import django.db.models.deletion
