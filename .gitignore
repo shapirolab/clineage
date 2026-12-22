@@ -1,6 +1,11 @@
 *.pyc
+__pycache__/
+.pytest_cache/
 clineage/local_settings.py
-fabfile.py
+dockerization/.env
 *.sqlite3
 .cache/
 storage/
+static/
+!linapp/static/
+chromosomes/
