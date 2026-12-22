@@ -1,0 +1,25 @@
+{% load dojango_base dojango_filters %}{% set_dojango_context %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block dojango_page_title %}{% endblock %}</title>
+    <style type="text/css">
+        @import "{{ DOJANGO.DOJO_URL }}/resources/dojo.css";
+        @import "{{ DOJANGO.THEME_CSS_URL }}";
+    </style>
+    <script type="text/javascript">
+        var djConfig = {
+            isDebug: {{ DOJANGO.DEBUG|json }},
+            parseOnLoad: true
+        };
+    </script>
+    {% block dojango_post_dj_config %}{% endblock %}
+    <script type="text/javascript" src="{{ DOJANGO.DOJO_SRC_FILE }}"></script>
+    {% block dojango_header_extra %}{% endblock %}
+</head>
+{% block dojango_body %}
+<body class="{{ DOJANGO.THEME }}">
+    {% block dojango_content %}{% endblock %}
+</body>
+{% endblock %}
+</html>
