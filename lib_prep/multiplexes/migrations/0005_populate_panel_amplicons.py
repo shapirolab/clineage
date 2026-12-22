@@ -17,7 +17,7 @@ def populate_panel_amplicons(apps, schema_editor):
             for ter in mpx.ters.using(db_alias).select_subclasses():
                 amps.add(ter.amplicon)
         ac = AmpliconCollection.objects.create()
-        ac.amplicons = amps
+        ac.amplicons.set(amps)
         p.amplicon_collection = ac
         p.save()
     for p in OM6Panel.objects.using(db_alias).all():
@@ -26,7 +26,7 @@ def populate_panel_amplicons(apps, schema_editor):
             for ter in mix.ters.using(db_alias).select_subclasses():
                 amps.add(ter.amplicon)
         ac = AmpliconCollection.objects.create()
-        ac.amplicons = amps
+        ac.amplicons.set(amps)
         p.amplicon_collection = ac
         p.save()
 

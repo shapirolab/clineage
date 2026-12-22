@@ -104,7 +104,7 @@ def snp_calling(vcf_loc, score_threshold, min_cover=5):
     for i, st in enumerate(stats[1:]):
         if st > 0 and len(vcf_loc['modification']) >= i + 1:
             if str(type(vcf_loc['modification'])) == "<class 'Bio.SeqRecord.SeqRecord'>":
-                call[vcf_loc['modification'].seq] = st
+                call[str(vcf_loc['modification'].seq)] = st
             else:
                 call[vcf_loc['modification'][i].sequence] = st
     return call

@@ -27,7 +27,7 @@ def name_to_amplicon_margin(name):
 
 
 class AdamMergedReads(PearOutputMixin):
-    sample_reads = models.ForeignKey(SampleReads, unique=True)
+    sample_reads = models.ForeignKey(SampleReads, unique=True, on_delete=models.CASCADE)
 
     def included_reads_generator(self, included_reads):
         if included_reads == 'M':
@@ -57,7 +57,7 @@ class AdamReadsIndex(BowtieIndexMixin):
     """
     INCLUDED_READS_OPTIONS = (('M', 'Only merged'),
         ('F', 'Merged and unassembled_forward'),)
-    merged_reads = models.ForeignKey(AdamMergedReads)
+    merged_reads = models.ForeignKey(AdamMergedReads, on_delete=models.CASCADE)
     included_reads = models.CharField(max_length=1,
         choices=INCLUDED_READS_OPTIONS)
     padding = models.IntegerField(default=5)
@@ -69,9 +69,12 @@ class AdamReadsIndex(BowtieIndexMixin):
         return "{}".format(self.merged_reads)
 
     class Meta:
-        index_together = (
-            ("merged_reads", "included_reads", "padding"),
-        )
+        indexes = [
+            models.Index(
+                fields=["merged_reads", "included_reads", "padding"],
+                name="adam_margin_assign_idx",
+            ),
+        ]
         unique_together = (
             ("merged_reads", "included_reads", "padding"),
         )
@@ -80,7 +83,7 @@ post_delete_files(AdamReadsIndex)
 
 
 class AdamMarginAssignment(models.Model):
-    reads_index = models.ForeignKey(AdamReadsIndex, unique=True)
+    reads_index = models.ForeignKey(AdamReadsIndex, unique=True, on_delete=models.CASCADE)
     assignment_sam = models.FilePathField(max_length=200)
     separation_finished = models.BooleanField(default=False)
 
@@ -99,16 +102,19 @@ post_delete_files(AdamMarginAssignment)
 
 
 class AdamAmpliconReads(models.Model):  # This contains the actual data.
-    margin_assignment = models.ForeignKey(AdamMarginAssignment)
-    amplicon = models.ForeignKey(Amplicon)
+    margin_assignment = models.ForeignKey(AdamMarginAssignment, on_delete=models.CASCADE)
+    amplicon = models.ForeignKey(Amplicon, on_delete=models.CASCADE)
     fastq1 = models.FilePathField(max_length=200)
     fastq2 = models.FilePathField(max_length=200)
     fastqm = models.FilePathField(max_length=200)
 
     class Meta:
-        index_together = (
-            ("margin_assignment", "amplicon"),
-        )
+        indexes = [
+            models.Index(
+                fields=["margin_assignment", "amplicon"],
+                name="adam_amplicon_reads_idx",
+            ),
+        ]
         unique_together = (
             ("margin_assignment", "amplicon"),
         )
@@ -126,14 +132,17 @@ post_delete_files(AdamAmpliconReads)
 
 
 class AdamMSVariations(BowtieIndexMixin):
-    amplicon = models.ForeignKey(Amplicon)
+    amplicon = models.ForeignKey(Amplicon, on_delete=models.CASCADE)
     padding = models.PositiveIntegerField()
     microsatellites_version = models.IntegerField()
 
     class Meta:
-        index_together = (
-            ("amplicon", "padding", "microsatellites_version"),
-        )
+        indexes = [
+            models.Index(
+                fields=["amplicon", "padding", "microsatellites_version"],
+                name="adam_ms_variations_idx",
+            ),
+        ]
         unique_together = (
             ("amplicon", "padding", "microsatellites_version"),
         )
@@ -145,9 +154,9 @@ post_delete_files(AdamMSVariations)
 
 
 class AdamHistogram(Histogram):
-    amplicon_reads = models.ForeignKey(AdamAmpliconReads)
+    amplicon_reads = models.ForeignKey(AdamAmpliconReads, on_delete=models.CASCADE)
     assignment_sam = models.FilePathField(max_length=200)
-    ms_variations = models.ForeignKey(AdamMSVariations)
+    ms_variations = models.ForeignKey(AdamMSVariations, on_delete=models.CASCADE)
     separation_finished = models.BooleanField(default=False)
 
     def read_sam(self):
@@ -162,9 +171,12 @@ class AdamHistogram(Histogram):
         return "{}".format(self.amplicon_reads)
 
     class Meta:
-        index_together = (
-            ("amplicon_reads", "ms_variations"),
-        )
+        indexes = [
+            models.Index(
+                fields=["amplicon_reads", "ms_variations"],
+                name="adam_histogram_idx",
+            ),
+        ]
         unique_together = (
             ("amplicon_reads", "ms_variations"),
         )

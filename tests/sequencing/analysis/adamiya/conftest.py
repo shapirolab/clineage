@@ -29,7 +29,7 @@ def adam_reads_fd():
     return FlatDict(READS_DICT_ADAM, [R1, R2, RM])
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def sample_reads_files_d(adam_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in adam_reads_fd.items():
@@ -45,7 +45,7 @@ def sample_reads_files_d(adam_reads_fd, temp_storage):
         os.unlink(f_d[R2])
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def sample_reads_d(sample_reads_files_d, demultiplexing, require_magicals):
     d = {}
     for (l_id, bc_id), f_d in sample_reads_files_d.items():
@@ -71,7 +71,7 @@ def sample_reads_d(sample_reads_files_d, demultiplexing, require_magicals):
         os.unlink(sr.fastq2)
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def adam_merged_reads_files_d(adam_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in adam_reads_fd.items():
@@ -98,7 +98,7 @@ def adam_merged_reads_files_d(adam_reads_fd, temp_storage):
         os.unlink(f_d[None])
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def adam_merged_reads_d(adam_merged_reads_files_d, sample_reads_d):
     d = {}
     for (l_id, bc_id), f_d in adam_merged_reads_files_d.items():
@@ -138,7 +138,7 @@ def adam_merged_reads_d(adam_merged_reads_files_d, sample_reads_d):
         os.rmdir(mr.pear_dump_dir)
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def adam_amplicon_reads_files_d(adam_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in adam_reads_fd.items():
@@ -182,7 +182,7 @@ def adam_amplicon_reads_files_d(adam_reads_fd, temp_storage):
             os.unlink(f_d[R2])
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def _chain_amplicon_reads(adam_amplicon_reads_files_d, adam_merged_reads_d):
     d = {}
     for (l_id, bc_id, inc), f_d_d in adam_amplicon_reads_files_d.items():
@@ -212,7 +212,7 @@ def _chain_amplicon_reads(adam_amplicon_reads_files_d, adam_merged_reads_d):
         os.unlink(ama.assignment_sam)
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def adam_amplicon_reads_d(adam_amplicon_reads_files_d, _chain_amplicon_reads, requires_amplicons):
     d = {}
     extra_dirs = []
@@ -244,7 +244,7 @@ def adam_amplicon_reads_d(adam_amplicon_reads_files_d, _chain_amplicon_reads, re
         os.unlink(aar.fastq2)
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def adam_histogram_entry_reads_files_d(adam_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in adam_reads_fd.items():
@@ -294,7 +294,7 @@ def adam_histogram_entry_reads_files_d(adam_reads_fd, temp_storage):
             os.unlink(f_d[R2])
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def _chain_histogram_entry_reads(adam_histogram_entry_reads_files_d, adam_amplicon_reads_d):
     d = {}
     ahs = {}
@@ -338,7 +338,7 @@ def _chain_histogram_entry_reads(adam_histogram_entry_reads_files_d, adam_amplic
         os.rmdir(amsv.index_dump_dir)
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def adam_histogram_entry_reads_d(adam_histogram_entry_reads_files_d, _chain_histogram_entry_reads, requires_microsatellites, requires_none_genotypes):
     d = {}
     none_snp_genotype = SNPHistogramGenotype.objects.get(snp=None)

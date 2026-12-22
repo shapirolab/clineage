@@ -1,11 +1,11 @@
 import pytest
 import os
 from Bio import SeqIO
-from frogress import bar
+from tqdm import tqdm as bar
 from sequencing.analysis.snps.snp_calling import run_parallel, snp_table
 
 from distributed.utils_test import cluster
-from distributed import as_completed, Executor
+from distributed import as_completed
 from distributed.client import Future
 from sequencing.analysis.snps.models import ReadsAlignment, VCFReads, SNPReads
 from sequencing.analysis.models import AmpliconCollectionBWAIndex
@@ -15,7 +15,7 @@ from targeted_enrichment.amplicons.models import AmpliconCollection
 import django
 
 
-@pytest.mark.skipif(pytest.config.getoption("nomigrations"), reason="No migrations, no view.")
+@pytest.mark.needs_migrations
 @pytest.mark.django_db
 def test_run_parallel(executor,
                       demultiplexing,

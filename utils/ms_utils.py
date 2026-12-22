@@ -1,5 +1,5 @@
 from misc.dna import DNA
-from frogress import bar
+from tqdm import tqdm as bar
 from targeted_enrichment.planning.models import Microsatellite
 
 def ms_type_permutations(ms_type_str):

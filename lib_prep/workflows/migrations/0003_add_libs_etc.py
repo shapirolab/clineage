@@ -44,8 +44,8 @@ class Migration(migrations.Migration):
             name='BarcodePair',
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
-                ('left', models.ForeignKey(to='parts.DNABarcode1')),
-                ('right', models.ForeignKey(to='parts.DNABarcode2')),
+                ('left', models.ForeignKey(to='parts.DNABarcode1', on_delete=models.CASCADE)),
+                ('right', models.ForeignKey(to='parts.DNABarcode2', on_delete=models.CASCADE)),
             ],
         ),
         migrations.CreateModel(
@@ -58,15 +58,15 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='MagicalPCR1BarcodedContent',
             fields=[
-                ('barcodedcontent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='workflows.BarcodedContent')),
-                ('content', models.ForeignKey(to='workflows.AmplifiedContent')),
+                ('barcodedcontent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='workflows.BarcodedContent', on_delete=models.CASCADE)),
+                ('content', models.ForeignKey(to='workflows.AmplifiedContent', on_delete=models.CASCADE)),
             ],
             bases=('workflows.barcodedcontent',),
         ),
         migrations.CreateModel(
             name='MagicalPCR1Library',
             fields=[
-                ('library_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='workflows.Library')),
+                ('library_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='workflows.Library', on_delete=models.CASCADE)),
                 ('panel', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='multiplexes.PCR1Panel')),
             ],
             bases=('workflows.library',),
@@ -77,11 +77,11 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='barcodedcontent',
             name='barcodes',
-            field=models.ForeignKey(to='workflows.BarcodePair'),
+            field=models.ForeignKey(to='workflows.BarcodePair', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='magicalpcr1barcodedcontent',
             name='library',
-            field=models.ForeignKey(to='workflows.MagicalPCR1Library'),
+            field=models.ForeignKey(to='workflows.MagicalPCR1Library', on_delete=models.CASCADE),
         ),
     ]

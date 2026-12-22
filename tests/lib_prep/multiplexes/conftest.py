@@ -11,7 +11,7 @@ def pcr1multiplex(all_ters):
     pcr1m = PCR1Multiplex.objects.create(
         name='test PCR1Multiplex'
     )
-    pcr1m.ters = all_ters
+    pcr1m.ters.set(all_ters)
     # So our objects don't have "special" objects in fields
     pcr1m = PCR1Multiplex.objects.get(pk=pcr1m.pk)
     return pcr1m
@@ -23,7 +23,7 @@ def pcr1panel(pcr1multiplex, amplicon_collection):
         name='test PCR1Panel',
         amplicon_collection=amplicon_collection,
     )
-    pcr1mc.mpxs = [pcr1multiplex]
+    pcr1mc.mpxs.set([pcr1multiplex])
     # So our objects don't have "special" objects in fields
     pcr1mc = PCR1Panel.objects.get(pk=pcr1mc.pk)
     return pcr1mc
@@ -33,7 +33,7 @@ def padlockmix(all_ters_padlock):
     pdmix = OM6Oligomix.objects.create(
         name='test padlockmix'
     )
-    pdmix.ters = all_ters_padlock
+    pdmix.ters.set(all_ters_padlock)
     # So our objects don't have "special" objects in fields
     pdmix = OM6Oligomix.objects.get(pk=pdmix.pk)
     return pdmix
@@ -45,7 +45,7 @@ def padlockpanel(padlockmix, amplicon_collection):
         name='test_padlockpanel',
         amplicon_collection=amplicon_collection,
     )
-    pdpanel.mixs = [padlockmix]
+    pdpanel.mixs.set([padlockmix])
     # So our objects don't have "special" objects in fields
     pdpanel = OM6Panel.objects.get(pk=pdpanel.pk)
     return pdpanel

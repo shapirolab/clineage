@@ -14,7 +14,7 @@ from sequencing.calling.simcor.range import contains_excluded_proportions_wrappe
     ProximityRatioFilteredAllelesCyclesRangeMixin
 import inspect
 import types
-from frogress import bar
+from tqdm import tqdm as bar
 
 
 def get_class_that_defined_method(cls, meth_name):

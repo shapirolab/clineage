@@ -32,9 +32,9 @@ class Migration(migrations.Migration):
                 ('passed_validation', models.NullBooleanField()),
                 ('validation_date', models.DateField(null=True, blank=True)),
                 ('comment', models.CharField(max_length=50, null=True, blank=True)),
-                ('left_primer', models.ForeignKey(to='synthesis.TargetedNoTailPlusPrimer')),
-                ('right_primer', models.ForeignKey(to='synthesis.TargetedNoTailMinusPrimer')),
-                ('te', models.ForeignKey(to='planning.TargetEnrichment')),
+                ('left_primer', models.ForeignKey(to='synthesis.TargetedNoTailPlusPrimer', on_delete=models.CASCADE)),
+                ('right_primer', models.ForeignKey(to='synthesis.TargetedNoTailMinusPrimer', on_delete=models.CASCADE)),
+                ('te', models.ForeignKey(to='planning.TargetEnrichment', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -51,9 +51,9 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='PCR1PrimerPairTER',
             fields=[
-                ('pcr1primerpairterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.PCR1PrimerPairTERBase')),
-                ('left_primer', models.ForeignKey(to='synthesis.PCR1PlusPrimer')),
-                ('right_primer', models.ForeignKey(to='synthesis.PCR1MinusPrimer')),
+                ('pcr1primerpairterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.PCR1PrimerPairTERBase', on_delete=models.CASCADE)),
+                ('left_primer', models.ForeignKey(to='synthesis.PCR1PlusPrimer', on_delete=models.CASCADE)),
+                ('right_primer', models.ForeignKey(to='synthesis.PCR1MinusPrimer', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -63,9 +63,9 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='PCR1PrimerPairTERDeprecated',
             fields=[
-                ('pcr1primerpairterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.PCR1PrimerPairTERBase')),
-                ('left_primer', models.ForeignKey(to='synthesis.PCR1PlusPrimer')),
-                ('right_primer', models.ForeignKey(to='synthesis.PCR1MinusPrimer')),
+                ('pcr1primerpairterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.PCR1PrimerPairTERBase', on_delete=models.CASCADE)),
+                ('left_primer', models.ForeignKey(to='synthesis.PCR1PlusPrimer', on_delete=models.CASCADE)),
+                ('right_primer', models.ForeignKey(to='synthesis.PCR1MinusPrimer', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -75,9 +75,9 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='PCR1WithCompanyTagPrimerPairTER',
             fields=[
-                ('pcr1primerpairterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.PCR1PrimerPairTERBase')),
-                ('left_primer', models.ForeignKey(to='synthesis.PCR1WithCompanyTagPlusPrimer')),
-                ('right_primer', models.ForeignKey(to='synthesis.PCR1WithCompanyTagMinusPrimer')),
+                ('pcr1primerpairterbase_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='reagents.PCR1PrimerPairTERBase', on_delete=models.CASCADE)),
+                ('left_primer', models.ForeignKey(to='synthesis.PCR1WithCompanyTagPlusPrimer', on_delete=models.CASCADE)),
+                ('right_primer', models.ForeignKey(to='synthesis.PCR1WithCompanyTagMinusPrimer', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -87,28 +87,28 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='targetednotailprimerpairter',
             name='validation_failure',
-            field=models.ForeignKey(to='reagents.TargetEnrichmentFailureType', null=True),
+            field=models.ForeignKey(to='reagents.TargetEnrichmentFailureType', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='pcr1primerpairterbase',
             name='te',
-            field=models.ForeignKey(to='planning.TargetEnrichment'),
+            field=models.ForeignKey(to='planning.TargetEnrichment', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='pcr1primerpairterbase',
             name='validation_failure',
-            field=models.ForeignKey(to='reagents.TargetEnrichmentFailureType', null=True),
+            field=models.ForeignKey(to='reagents.TargetEnrichmentFailureType', null=True, on_delete=models.CASCADE),
         ),
         # Temporary fields to assist with the data migration.
         migrations.AddField(
             model_name='targetednotailprimerpairter',
             name='old_te',
-            field=models.ForeignKey(to='linapp.TargetEnrichment', null=True),
+            field=models.ForeignKey(to='linapp.TargetEnrichment', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='pcr1primerpairterbase',
             name='old_te',
-            field=models.ForeignKey(to='linapp.TargetEnrichment', null=True),
+            field=models.ForeignKey(to='linapp.TargetEnrichment', null=True, on_delete=models.CASCADE),
         ),
         # Temporary fields to assist with the migration of the adamiya.
         migrations.AddField(

@@ -33,7 +33,7 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
                 ('type', models.IntegerField()),
-                ('algorithm', models.ManyToManyField(related_name=b'parameters', to='linapp.Algorithm')),
+                ('algorithm', models.ManyToManyField(related_name='parameters', to='linapp.Algorithm')),
             ],
             options={
             },
@@ -56,8 +56,8 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('value', models.CharField(max_length=50)),
-                ('parameter', models.ForeignKey(to='linapp.AlgorithmParameter')),
-                ('run', models.ForeignKey(to='linapp.AlgorithmRun')),
+                ('parameter', models.ForeignKey(to='linapp.AlgorithmParameter', on_delete=models.CASCADE)),
+                ('run', models.ForeignKey(to='linapp.AlgorithmRun', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -106,7 +106,7 @@ class Migration(migrations.Migration):
                 ('name', models.CharField(max_length=50, null=True, blank=True)),
                 ('seq_ready', models.BooleanField(default=False)),
                 ('comment', models.TextField()),
-                ('cell', models.ForeignKey(to='linapp.Cell')),
+                ('cell', models.ForeignKey(to='linapp.Cell', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -131,8 +131,8 @@ class Migration(migrations.Migration):
                 ('rght', models.PositiveIntegerField(editable=False, db_index=True)),
                 ('tree_id', models.PositiveIntegerField(editable=False, db_index=True)),
                 ('level', models.PositiveIntegerField(editable=False, db_index=True)),
-                ('cell', models.ForeignKey(to='linapp.Cell')),
-                ('parent', mptt.fields.TreeForeignKey(related_name=b'children', blank=True, to='linapp.CellTreeNode', null=True)),
+                ('cell', models.ForeignKey(to='linapp.Cell', on_delete=models.CASCADE)),
+                ('parent', mptt.fields.TreeForeignKey(related_name='children', blank=True, to='linapp.CellTreeNode', null=True, on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -146,7 +146,7 @@ class Migration(migrations.Migration):
                 ('name', models.CharField(max_length=50)),
                 ('sequence_length', models.IntegerField(null=True)),
                 ('cyclic', models.BooleanField()),
-                ('assembly', models.ForeignKey(to='linapp.Assembly')),
+                ('assembly', models.ForeignKey(to='linapp.Assembly', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -169,7 +169,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('file', models.FilePathField()),
-                ('creation', models.ForeignKey(related_name=b'crd', to='linapp.AlgorithmRun')),
+                ('creation', models.ForeignKey(related_name='crd', to='linapp.AlgorithmRun', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -218,8 +218,8 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('date', models.DateTimeField(auto_now=True)),
                 ('comment', models.TextField()),
-                ('experiment', models.ForeignKey(related_name=b'comments', to='linapp.Experiment')),
-                ('user', models.ForeignKey(to=settings.AUTH_USER_MODEL)),
+                ('experiment', models.ForeignKey(related_name='comments', to='linapp.Experiment', on_delete=models.CASCADE)),
+                ('user', models.ForeignKey(to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -229,7 +229,7 @@ class Migration(migrations.Migration):
             name='ExperimentUser',
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
-                ('experiment', models.ForeignKey(to='linapp.Experiment')),
+                ('experiment', models.ForeignKey(to='linapp.Experiment', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -304,7 +304,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('value', models.TextField()),
-                ('creation', models.ForeignKey(related_name=b'gensigs', to='linapp.AlgorithmRun')),
+                ('creation', models.ForeignKey(related_name='gensigs', to='linapp.AlgorithmRun', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -319,7 +319,7 @@ class Migration(migrations.Migration):
                 ('born', models.DateTimeField(null=True, blank=True)),
                 ('comment', models.TextField(null=True, blank=True)),
                 ('sacrificed', models.DateTimeField(null=True, blank=True)),
-                ('background', models.ForeignKey(blank=True, to='linapp.GeneticBackground', null=True)),
+                ('background', models.ForeignKey(blank=True, to='linapp.GeneticBackground', null=True, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -399,7 +399,7 @@ class Migration(migrations.Migration):
                 ('barcode', models.CharField(max_length=20, blank=True)),
                 ('timestamp', models.DateField(null=True, blank=True)),
                 ('state', models.CharField(max_length=20, blank=True)),
-                ('lastusedwell', models.CharField(default=b'A1', max_length=4)),
+                ('lastusedwell', models.CharField(default='A1', max_length=4)),
             ],
             options={
             },
@@ -433,7 +433,7 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('inner_location', models.CharField(max_length=100, blank=True)),
                 ('notes', models.CharField(max_length=250, blank=True)),
-                ('plate', models.ForeignKey(to='linapp.Plate')),
+                ('plate', models.ForeignKey(to='linapp.Plate', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -444,8 +444,8 @@ class Migration(migrations.Migration):
             fields=[
                 ('code', models.AutoField(serialize=False, primary_key=True)),
                 ('friendly', models.CharField(max_length=100)),
-                ('context', models.ForeignKey(to='linapp.PlateContext', null=True)),
-                ('plastic', models.ForeignKey(to='linapp.PlatePlastica', null=True)),
+                ('context', models.ForeignKey(to='linapp.PlateContext', null=True, on_delete=models.CASCADE)),
+                ('plastic', models.ForeignKey(to='linapp.PlatePlastica', null=True, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -539,8 +539,8 @@ class Migration(migrations.Migration):
                 ('volume', models.DecimalField(null=True, max_digits=10, decimal_places=3, blank=True)),
                 ('concentration', models.DecimalField(null=True, max_digits=10, decimal_places=5, blank=True)),
                 ('timestamp', models.DateTimeField(auto_now=True)),
-                ('content_type', models.ForeignKey(to='contenttypes.ContentType')),
-                ('plate', models.ForeignKey(to='linapp.Plate')),
+                ('content_type', models.ForeignKey(to='contenttypes.ContentType', on_delete=models.CASCADE)),
+                ('plate', models.ForeignKey(to='linapp.Plate', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -574,8 +574,8 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='LaserCapture',
             fields=[
-                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.SamplingEvent')),
-                ('coordinates', models.ForeignKey(blank=True, to='linapp.Coordinates', null=True)),
+                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.SamplingEvent', on_delete=models.CASCADE)),
+                ('coordinates', models.ForeignKey(blank=True, to='linapp.Coordinates', null=True, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -584,8 +584,8 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='FACS',
             fields=[
-                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.SamplingEvent')),
-                ('marker', models.ForeignKey(to='linapp.FACSMarker')),
+                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.SamplingEvent', on_delete=models.CASCADE)),
+                ('marker', models.ForeignKey(to='linapp.FACSMarker', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -594,8 +594,8 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='CellSelector',
             fields=[
-                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.SamplingEvent')),
-                ('coordinates', models.ForeignKey(blank=True, to='linapp.Coordinates', null=True)),
+                ('samplingevent_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.SamplingEvent', on_delete=models.CASCADE)),
+                ('coordinates', models.ForeignKey(blank=True, to='linapp.Coordinates', null=True, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -618,7 +618,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('count', models.IntegerField()),
-                ('failed', models.ForeignKey(to='linapp.FailedTargetValue', null=True)),
+                ('failed', models.ForeignKey(to='linapp.FailedTargetValue', null=True, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -630,11 +630,11 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(unique=True, max_length=100)),
                 ('date', models.DateField()),
-                ('data', models.ForeignKey(related_name=b'sequencing_event', blank=True, to='linapp.RawData', null=True)),
-                ('machine', models.ForeignKey(to='linapp.Machine')),
-                ('protocol', models.ForeignKey(to='linapp.Protocol')),
+                ('data', models.ForeignKey(related_name='sequencing_event', blank=True, to='linapp.RawData', null=True, on_delete=models.CASCADE)),
+                ('machine', models.ForeignKey(to='linapp.Machine', on_delete=models.CASCADE)),
+                ('protocol', models.ForeignKey(to='linapp.Protocol', on_delete=models.CASCADE)),
                 ('samples', models.ManyToManyField(to='linapp.CellContent')),
-                ('user', models.ForeignKey(to=settings.AUTH_USER_MODEL)),
+                ('user', models.ForeignKey(to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -677,7 +677,7 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='SNP',
             fields=[
-                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Target')),
+                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Target', on_delete=models.CASCADE)),
                 ('mutation', models.CharField(max_length=10)),
                 ('modified', models.CharField(max_length=10)),
             ],
@@ -688,8 +688,8 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='RestrictionSite',
             fields=[
-                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Target')),
-                ('restriction_type', models.ForeignKey(to='linapp.RestrictionSiteType')),
+                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Target', on_delete=models.CASCADE)),
+                ('restriction_type', models.ForeignKey(to='linapp.RestrictionSiteType', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -698,10 +698,10 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='Primer',
             fields=[
-                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Target')),
-                ('strand', models.CharField(max_length=1, null=True, choices=[(b'+', b'Plus'), (b'-', b'Minus')])),
-                ('sequence', models.ForeignKey(to='linapp.Sequence')),
-                ('tail', models.ForeignKey(to='linapp.PrimerTail', null=True)),
+                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Target', on_delete=models.CASCADE)),
+                ('strand', models.CharField(max_length=1, null=True, choices=[('+', 'Plus'), ('-', 'Minus')])),
+                ('sequence', models.ForeignKey(to='linapp.Sequence', on_delete=models.CASCADE)),
+                ('tail', models.ForeignKey(to='linapp.PrimerTail', null=True, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -710,7 +710,7 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='Microsatellite',
             fields=[
-                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Target')),
+                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='linapp.Target', on_delete=models.CASCADE)),
                 ('repeat_unit_len', models.PositiveIntegerField()),
                 ('repeat_unit_type', models.CharField(max_length=50)),
                 ('repeat_number', models.DecimalField(null=True, max_digits=5, decimal_places=1)),
@@ -723,10 +723,10 @@ class Migration(migrations.Migration):
             name='TargetAnalysis',
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
-                ('creation', models.ForeignKey(related_name=b'targetsdistributions', to='linapp.AlgorithmRun')),
-                ('distribution', models.ForeignKey(to='linapp.SequenceDistribution')),
-                ('sequencingdata', models.ForeignKey(to='linapp.CorrectedRawData')),
-                ('target', models.ForeignKey(to='linapp.Target')),
+                ('creation', models.ForeignKey(related_name='targetsdistributions', to='linapp.AlgorithmRun', on_delete=models.CASCADE)),
+                ('distribution', models.ForeignKey(to='linapp.SequenceDistribution', on_delete=models.CASCADE)),
+                ('sequencingdata', models.ForeignKey(to='linapp.CorrectedRawData', on_delete=models.CASCADE)),
+                ('target', models.ForeignKey(to='linapp.Target', on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -740,11 +740,11 @@ class Migration(migrations.Migration):
                 ('passed_validation', models.NullBooleanField()),
                 ('validation_date', models.DateField(null=True, blank=True)),
                 ('comment', models.CharField(max_length=50, null=True, blank=True)),
-                ('chromosome', models.ForeignKey(to='linapp.Chromosome')),
-                ('left', models.ForeignKey(related_name=b'left_primer', to='linapp.Primer')),
+                ('chromosome', models.ForeignKey(to='linapp.Chromosome', on_delete=models.CASCADE)),
+                ('left', models.ForeignKey(related_name='left_primer', to='linapp.Primer', on_delete=models.CASCADE)),
                 ('partner', models.ManyToManyField(to=settings.AUTH_USER_MODEL)),
-                ('right', models.ForeignKey(related_name=b'right_primer', to='linapp.Primer')),
-                ('targets', models.ManyToManyField(related_name=b'primer_pair', to='linapp.Target')),
+                ('right', models.ForeignKey(related_name='right_primer', to='linapp.Primer', on_delete=models.CASCADE)),
+                ('targets', models.ManyToManyField(related_name='primer_pair', to='linapp.Target')),
             ],
             options={
             },
@@ -766,7 +766,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('name', models.CharField(max_length=50)),
-                ('protocol', models.ForeignKey(to='linapp.Protocol', null=True)),
+                ('protocol', models.ForeignKey(to='linapp.Protocol', null=True, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -787,7 +787,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('value', models.PositiveIntegerField()),
-                ('creation', models.ForeignKey(related_name=b'targetsvariants', to='linapp.AlgorithmRun')),
+                ('creation', models.ForeignKey(related_name='targetsvariants', to='linapp.AlgorithmRun', on_delete=models.CASCADE)),
                 ('distribution', models.ManyToManyField(to='linapp.SequenceDistribution')),
             ],
             options={
@@ -834,7 +834,7 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('institute', models.CharField(max_length=50)),
                 ('comment', models.TextField()),
-                ('user', models.OneToOneField(to=settings.AUTH_USER_MODEL)),
+                ('user', models.OneToOneField(to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -847,7 +847,7 @@ class Migration(migrations.Migration):
                 ('creation_date', models.DateField(auto_now_add=True)),
                 ('cells', models.ManyToManyField(to='linapp.Cell')),
                 ('individual', models.ManyToManyField(to='linapp.Individual')),
-                ('partner', models.ForeignKey(to=settings.AUTH_USER_MODEL, null=True)),
+                ('partner', models.ForeignKey(to=settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE)),
             ],
             options={
             },
@@ -856,25 +856,25 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='targetvariant',
             name='type',
-            field=models.ForeignKey(to='linapp.TargetVariantType'),
+            field=models.ForeignKey(to='linapp.TargetVariantType', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='targetenrichment',
             name='type',
-            field=models.ForeignKey(to='linapp.TargetEnrichmentType'),
+            field=models.ForeignKey(to='linapp.TargetEnrichmentType', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='targetenrichment',
             name='validation_failure',
-            field=models.ForeignKey(to='linapp.TargetEnrichmentFailureType', null=True),
+            field=models.ForeignKey(to='linapp.TargetEnrichmentFailureType', null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='target',
             name='chromosome',
-            field=models.ForeignKey(to='linapp.Chromosome'),
+            field=models.ForeignKey(to='linapp.Chromosome', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
@@ -886,19 +886,19 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='target',
             name='referencevalue',
-            field=models.ForeignKey(to='linapp.Sequence'),
+            field=models.ForeignKey(to='linapp.Sequence', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='target',
             name='type',
-            field=models.ForeignKey(to='linapp.TargetType'),
+            field=models.ForeignKey(to='linapp.TargetType', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='storagebox',
             name='storage_type',
-            field=models.ForeignKey(to='linapp.StorageType'),
+            field=models.ForeignKey(to='linapp.StorageType', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
@@ -910,19 +910,19 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='sequencedistribution',
             name='value',
-            field=models.ForeignKey(to='linapp.Sequence'),
+            field=models.ForeignKey(to='linapp.Sequence', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='samplingevent',
             name='extraction',
-            field=models.ForeignKey(to='linapp.Extraction'),
+            field=models.ForeignKey(to='linapp.Extraction', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='samplingevent',
             name='user',
-            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True),
+            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AlterIndexTogether(
@@ -932,19 +932,19 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='rawdata',
             name='sequencing',
-            field=models.ForeignKey(to='linapp.Sequencing'),
+            field=models.ForeignKey(to='linapp.Sequencing', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='rawdata',
             name='user',
-            field=models.ForeignKey(to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='protocol',
             name='type',
-            field=models.ForeignKey(to='linapp.ProtocolType'),
+            field=models.ForeignKey(to='linapp.ProtocolType', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
@@ -956,43 +956,43 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='platestorage',
             name='storageBox',
-            field=models.ForeignKey(to='linapp.StorageBox'),
+            field=models.ForeignKey(to='linapp.StorageBox', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='plate',
             name='type',
-            field=models.ForeignKey(to='linapp.PlateType'),
+            field=models.ForeignKey(to='linapp.PlateType', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='panel',
             name='targets',
-            field=models.ManyToManyField(related_name=b'panels', to='linapp.TargetEnrichment'),
+            field=models.ManyToManyField(related_name='panels', to='linapp.TargetEnrichment'),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='machine',
             name='type',
-            field=models.ForeignKey(to='linapp.MachineType'),
+            field=models.ForeignKey(to='linapp.MachineType', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='individual',
             name='location',
-            field=models.ForeignKey(blank=True, to='linapp.Location', null=True),
+            field=models.ForeignKey(blank=True, to='linapp.Location', null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='individual',
             name='partner',
-            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True),
+            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='individual',
             name='taxa',
-            field=models.ForeignKey(to='linapp.Taxa'),
+            field=models.ForeignKey(to='linapp.Taxa', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
@@ -1004,169 +1004,169 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='extractionevent',
             name='individual',
-            field=models.ForeignKey(to='linapp.Individual'),
+            field=models.ForeignKey(to='linapp.Individual', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='extractionevent',
             name='location',
-            field=models.ForeignKey(blank=True, to='linapp.Location', null=True),
+            field=models.ForeignKey(blank=True, to='linapp.Location', null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='extractionevent',
             name='user_documented',
-            field=models.ForeignKey(related_name=b'+', to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(related_name='+', to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='extractionevent',
             name='user_performed',
-            field=models.ForeignKey(related_name=b'+', to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(related_name='+', to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='extraction',
             name='extraction_event',
-            field=models.ForeignKey(to='linapp.ExtractionEvent'),
+            field=models.ForeignKey(to='linapp.ExtractionEvent', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='extraction',
             name='organ',
-            field=models.ForeignKey(to='linapp.Organ'),
+            field=models.ForeignKey(to='linapp.Organ', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='extraction',
             name='tissue',
-            field=models.ForeignKey(to='linapp.Tissue'),
+            field=models.ForeignKey(to='linapp.Tissue', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='experimentuser',
             name='role',
-            field=models.ForeignKey(to='linapp.LineageRole'),
+            field=models.ForeignKey(to='linapp.LineageRole', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='experimentuser',
             name='user',
-            field=models.ForeignKey(to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='experimentfile',
             name='context',
-            field=models.ForeignKey(to='linapp.FileContext'),
+            field=models.ForeignKey(to='linapp.FileContext', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='experimentfile',
             name='experiment',
-            field=models.ForeignKey(to='linapp.Experiment'),
+            field=models.ForeignKey(to='linapp.Experiment', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='experimentfile',
             name='user',
-            field=models.ForeignKey(to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='experiment',
             name='users',
-            field=models.ManyToManyField(related_name=b'experiments', through='linapp.ExperimentUser', to=settings.AUTH_USER_MODEL),
+            field=models.ManyToManyField(related_name='experiments', through='linapp.ExperimentUser', to=settings.AUTH_USER_MODEL),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='dm',
             name='cell1',
-            field=models.ForeignKey(related_name=b'+', to='linapp.GenSig'),
+            field=models.ForeignKey(related_name='+', to='linapp.GenSig', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='dm',
             name='cell2',
-            field=models.ForeignKey(related_name=b'+', to='linapp.GenSig'),
+            field=models.ForeignKey(related_name='+', to='linapp.GenSig', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='dm',
             name='creation',
-            field=models.ForeignKey(related_name=b'dms', to='linapp.AlgorithmRun'),
+            field=models.ForeignKey(related_name='dms', to='linapp.AlgorithmRun', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='correctedrawdata',
             name='rawdata',
-            field=models.ForeignKey(to='linapp.RawData'),
+            field=models.ForeignKey(to='linapp.RawData', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cellcontent',
             name='panel',
-            field=models.ForeignKey(blank=True, to='linapp.Panel', null=True),
+            field=models.ForeignKey(blank=True, to='linapp.Panel', null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cellcontent',
             name='parent',
-            field=models.ForeignKey(blank=True, to='linapp.CellContent', null=True),
+            field=models.ForeignKey(blank=True, to='linapp.CellContent', null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cellcontent',
             name='protocol',
-            field=models.ForeignKey(blank=True, to='linapp.Protocol', null=True),
+            field=models.ForeignKey(blank=True, to='linapp.Protocol', null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cellcontent',
             name='type',
-            field=models.ForeignKey(to='linapp.CellContentType'),
+            field=models.ForeignKey(to='linapp.CellContentType', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cellcontent',
             name='user',
-            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True),
+            field=models.ForeignKey(blank=True, to=settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cell',
             name='composition',
-            field=models.ForeignKey(to='linapp.SampleComposition'),
+            field=models.ForeignKey(to='linapp.SampleComposition', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cell',
             name='experiment',
-            field=models.ManyToManyField(related_name=b'cells', to='linapp.Experiment'),
+            field=models.ManyToManyField(related_name='cells', to='linapp.Experiment'),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cell',
             name='individual',
-            field=models.ForeignKey(to='linapp.Individual'),
+            field=models.ForeignKey(to='linapp.Individual', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cell',
             name='sampling',
-            field=models.ForeignKey(to='linapp.SamplingEvent', null=True),
+            field=models.ForeignKey(to='linapp.SamplingEvent', null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='cell',
             name='status',
-            field=models.ForeignKey(blank=True, to='linapp.SampleStatus', null=True),
+            field=models.ForeignKey(blank=True, to='linapp.SampleStatus', null=True, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='assembly',
             name='taxa',
-            field=models.ForeignKey(to='linapp.Taxa'),
+            field=models.ForeignKey(to='linapp.Taxa', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
@@ -1178,7 +1178,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='algorithmrun',
             name='algorithm',
-            field=models.ForeignKey(related_name=b'runs', to='linapp.Algorithm'),
+            field=models.ForeignKey(related_name='runs', to='linapp.Algorithm', on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
@@ -1190,13 +1190,13 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='algorithmrun',
             name='user',
-            field=models.ForeignKey(to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(to=settings.AUTH_USER_MODEL, on_delete=models.CASCADE),
             preserve_default=True,
         ),
         migrations.AddField(
             model_name='algorithm',
             name='type',
-            field=models.ForeignKey(to='linapp.AlgorithmType'),
+            field=models.ForeignKey(to='linapp.AlgorithmType', on_delete=models.CASCADE),
             preserve_default=True,
         ),
     ]

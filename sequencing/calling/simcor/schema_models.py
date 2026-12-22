@@ -73,7 +73,7 @@ class BaseSimCallingScheme(BestCorrelationCalledAlleleMixin, CallingScheme, MSLe
     """
     Base calling for calling against simulated histograms
     """
-    simulations = models.ForeignKey(SimulationsByCycles)
+    simulations = models.ForeignKey(SimulationsByCycles, on_delete=models.CASCADE)
 
     class Meta:
         abstract = True

@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render_to_response, redirect
+from django.shortcuts import render
 from django.contrib.auth.forms import UserCreationForm
-from django.http import HttpResponseRedirect, Http404
+from django.http import HttpResponseRedirect
 
 def register(request):
     if request.method == 'POST':
@@ -11,7 +11,7 @@ def register(request):
             return HttpResponseRedirect("/")
     else:
         form = UserCreationForm()
-    return render_to_response("registration/register.html", {
+    return render(request, "registration/register.html", {
         'form': form,
         })
 

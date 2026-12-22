@@ -1,84 +1,75 @@
-version: "3"
-    
+# Copy .env.example to .env and fill it in before the first "docker compose up".
+x-clineage: &clineage
+  image: clineage
+  build:
+    context: ..
+    dockerfile: dockerization/Dockerfile
+  restart: unless-stopped
+  environment: &clineage-env
+    MYSQL_HOST: db
+    MYSQL_DATABASE: ${MYSQL_DATABASE}
+    MYSQL_USER: ${MYSQL_USER}
+    MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    CLINEAGE_SECRET_KEY: ${CLINEAGE_SECRET_KEY}
+    CLINEAGE_ALLOWED_HOSTS: ${CLINEAGE_ALLOWED_HOSTS}
+    CLINEAGE_CSRF_TRUSTED_ORIGINS: ${CLINEAGE_CSRF_TRUSTED_ORIGINS:-}
+    CLINEAGE_CHROMOSOMES_PATH: /chromosomes
+    CLINEAGE_DATA_STORE: /data_store
+  volumes:
+    - ${CHROMOSOMES_DIR}:/chromosomes:ro
+    - ${DATA_STORE_DIR}:/data_store
+
 services:
   db:
-    image: mariadb
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MYSQL_DATABASE}
+      MARIADB_USER: ${MYSQL_USER}
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
+    # The migrations create a trigger, which needs this when binlogs are on.
+    command: --log-bin-trust-function-creators=1
     volumes:
       - db_data:/var/lib/mysql
-    restart: always
-    ports:
-      - 3306:3306
-    environment:
-      MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: clineage_prod
-      MYSQL_USER: dcsoft
-      MYSQL_PASSWORD: 164d8ae81bd7e38a163ea2e144114b25
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
 
-  clineage-web:
+  migrate:
+    <<: *clineage
+    restart: "no"
+    command: python manage.py migrate --noinput
     depends_on:
-      - db
-    image: clineage:0.0.3
-    restart: always
-    volumes:
-      - ./resources/local_settings.py:/clineage/clineage/local_settings.py
-      - ./resources/init_once_clineage_web.sh:/init_once.sh
-      - ./resources/entrypoint_clineage_web.sh:/entrypoint.sh
-      - data_store:/data_store
-    ports:
-      - 8000:8000
-    environment:
-      MYSQL_HOST: db
-      MYSQL_PORT: 3306
-      MYSQL_DATABASE: clineage_prod
-      MYSQL_USER: dcsoft
-      MYSQL_PASSWORD: 164d8ae81bd7e38a163ea2e144114b25
+      db:
+        condition: service_healthy
 
-  task-scheduler:
-    image: clineage:0.0.3
-    volumes:
-      - ./resources/entrypoint_task_scheduler.sh:/entrypoint.sh
+  web:
+    <<: *clineage
     ports:
-      - 8787:8787
-    restart: always
-
-  clineage-worker:
+      - ${WEB_PORT:-18000}:8000
     depends_on:
-      - clineage-web
-      - task-scheduler
-    image: clineage:0.0.3
-    restart: always
-    volumes:
-      - ./resources/local_settings.py:/clineage/clineage/local_settings.py
-      - data_store:/data_store
-      - ./resources/entrypoint_clineage_worker.sh:/entrypoint.sh
-      #- ./resources/entrypoint_debug.sh:/entrypoint.sh
-    environment:
-      MYSQL_HOST: db
-      MYSQL_PORT: 3306
-      MYSQL_DATABASE: clineage_prod
-      MYSQL_USER: dcsoft
-      MYSQL_PASSWORD: 164d8ae81bd7e38a163ea2e144114b25
+      migrate:
+        condition: service_completed_successfully
 
-  jupyter:
-    depends_on:
-      - db
-      - clineage-web
-    image: clineage:0.0.3
-    environment:
-      MYSQL_HOST: db
-      MYSQL_PORT: 3306
-      MYSQL_DATABASE: clineage_prod
-      MYSQL_USER: dcsoft
-      MYSQL_PASSWORD: 164d8ae81bd7e38a163ea2e144114b25
-    volumes:
-      - ./resources/local_settings.py:/clineage/clineage/local_settings.py
-      - ./resources/entrypoint_jupyter1.sh:/entrypoint.sh
-      - /ukr/local/lineage/notebooks:/clineage/notebooks2
-      - data_store:/data_store
+  # Both the scheduler and the workers unpickle Django models, hence the preload.
+  scheduler:
+    <<: *clineage
+    command: dask scheduler --port 8786 --dashboard-address :8787 --preload /clineage/worker-setup.py
     ports:
-      - 8888:8888
-    restart: always
+      - 127.0.0.1:${DASK_PORT:-18786}:8786
+      - 127.0.0.1:${DASK_DASHBOARD_PORT:-18787}:8787
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *clineage
+    command: dask worker --nthreads 1 --nworkers ${DASK_WORKERS:-4} --preload /clineage/worker-setup.py scheduler:8786
+    depends_on:
+      - scheduler
 
 volumes:
-  db_data: {}
-  data_store: {}
+  db_data:

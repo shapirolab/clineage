@@ -20,8 +20,7 @@ from sequencing.analysis.full_msv.models import FullMSVariations, \
 from sequencing.analysis.models import MicrosatelliteHistogramGenotype, \
     MicrosatelliteHistogramGenotypeSet, HistogramEntryReads, \
     SNPHistogramGenotypeSet, SNPHistogramGenotype
-from sequencing.analysis.models_common import BowtieIndexMixin, \
-    PearOutputMixin, ms_genotypes_to_name, split_ms_genotypes_name, \
+from sequencing.analysis.models_common import ms_genotypes_to_name, split_ms_genotypes_name, \
     get_ms_genotypes_from_strings_tuple
 from targeted_enrichment.planning.models import Microsatellite
 from targeted_enrichment.amplicons.models import AmpliconCollection
@@ -52,7 +51,7 @@ samtools_merge = samtools["merge"]
 def merge(sample_reads):
     def inner(raise_or_create_with_defaults):
         with unique_dir_cm() as pear_dir:
-            pear_output = PearOutputMixin(
+            pear_output = FullMSVMergedReads(
                 pear_dump_dir=pear_dir,
             )
             pear_with_defaults("-f", sample_reads.fastq1,
@@ -170,7 +169,7 @@ def _build_ms_variations(amplicon_collection, padding, mss_version):
 def get_full_ms_variations(amplicon_collection, padding, mss_version):
     def inner(raise_or_create_with_defaults):
         with unique_dir_cm() as index_dir:
-            bowtie_index = BowtieIndexMixin(index_dump_dir=index_dir)
+            bowtie_index = FullMSVariations(index_dump_dir=index_dir)
             with unlink(_build_ms_variations(amplicon_collection, padding, mss_version)) as fasta:
                 bowtie2build(fasta, bowtie_index.index_files_prefix)
             return raise_or_create_with_defaults(
@@ -433,7 +432,7 @@ def separate_reads_by_genotypes(fmsva):
         try:
             peek = next(group_alignments_generator)
         except StopIteration:
-            raise  # Alignments file contains no valid alignments
+            return  # Alignments file contains no valid alignments
         for amp_id, histogram_reads in itertools.chain([peek], group_alignments_generator):
             histogram, created = FullMSVHistogram.objects.get_or_create(
                 amplicon_id=amp_id,

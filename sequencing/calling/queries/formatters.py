@@ -1,5 +1,5 @@
 from utils.user_cells_report import get_cells_color_map
-from django.utils.encoding import smart_text
+from django.utils.encoding import smart_str
 from sampling.models import FACS
 
 
@@ -54,28 +54,28 @@ def get_cells_data_dict(srs, group_of_cell=lambda cell: '_'.join(cell.name.split
         facs = facs_or_none(cell.sampling)
         for loc in cell_cont.physical_locations.exclude(plate__name__contains='AAR'):
             d[sr] = {
-                'Content_ID': smart_text(sr.barcoded_content_id),
+                'Content_ID': smart_str(sr.barcoded_content_id),
                 'Cell_Group': group_of_cell(cell),
                 'Cell_Group_short': group_of_cell(cell),
-                'Cell_ID': smart_text(cell.pk),
-                'Cell_Name': smart_text(cell.name),
-                'Cell_Type': smart_text(cell.composition.name),
-                'CellContent_ID': smart_text(cell_cont.pk),
-                'Extraction_Event': smart_text(
+                'Cell_ID': smart_str(cell.pk),
+                'Cell_Name': smart_str(cell.name),
+                'Cell_Type': smart_str(cell.composition.name),
+                'CellContent_ID': smart_str(cell_cont.pk),
+                'Extraction_Event': smart_str(
                     cell.sampling.extraction.extraction_event.name if cell.sampling and cell.sampling.extraction and cell.sampling.extraction.extraction_event else ''),
-                'FACS_Marker': smart_text(facs.marker.name if facs else ''),
-                'Gender': smart_text(cell.individual.sex),
+                'FACS_Marker': smart_str(facs.marker.name if facs else ''),
+                'Gender': smart_str(cell.individual.sex),
                 'Group_Color': str(color_map[cell]).replace('(', '[').replace(')', ']').replace(',', '').replace(' ',
                                                                                                                  '_'),
-                'Individual_Name': smart_text(cell.individual.name),
-                'Organ': smart_text(cell.sampling.extraction.organ.name if cell.sampling else ''),
-                'Plate': smart_text(loc.plate.name),
-                'Plate_Location': smart_text(
+                'Individual_Name': smart_str(cell.individual.name),
+                'Organ': smart_str(cell.sampling.extraction.organ.name if cell.sampling else ''),
+                'Plate': smart_str(loc.plate.name),
+                'Plate_Location': smart_str(
                     loc.plate.platestorage_set.all()[0] if loc.plate.platestorage_set.all() else ''),
-                'Sample_Name': smart_text(cell.sampling.extraction.name if cell.sampling else ''),
-                'Sample_Reads_ID': smart_text(sr.id),
-                'Sampling_Event': smart_text(cell.sampling.name if cell.sampling else ''),
-                'Tissue': smart_text(cell.sampling.extraction.tissue.name if cell.sampling else ''),
-                'Well': smart_text(loc.well),
+                'Sample_Name': smart_str(cell.sampling.extraction.name if cell.sampling else ''),
+                'Sample_Reads_ID': smart_str(sr.id),
+                'Sampling_Event': smart_str(cell.sampling.name if cell.sampling else ''),
+                'Tissue': smart_str(cell.sampling.extraction.tissue.name if cell.sampling else ''),
+                'Well': smart_str(loc.well),
             }
     return d

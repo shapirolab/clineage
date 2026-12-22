@@ -1,39 +1,26 @@
-
-from django.conf.urls import include, url
-from django.views.generic import TemplateView
 from django.contrib import admin
+from django.urls import include, path, re_path
+from django.views.generic import TemplateView
 
-import clineage.settings as settings
-
-# Uncomment the next two lines to enable the admin:
-#admin.autodiscover()
+from linapp.views import homepage
 
 urlpatterns = [
-    url(r'^CLineage/', include('linapp.urls')),
+    path('CLineage/', include('linapp.urls')),
 
-    #Homepage
-    url(r'^$', 'linapp.views.homepage'),
-    url(r'^tab:(?P<tab>\w+)$', 'linapp.views.homepage'),
+    # Homepage
+    path('', homepage, name='homepage'),
+    re_path(r'^tab:(?P<tab>\w+)$', homepage, name='homepage_tab'),
 
     # Login/Logout/Register Account
-    url(r'^accounts/', include('accounts.urls')),
+    path('accounts/', include('accounts.urls')),
 
-    # Dojango path
-    url(r'^dojango/', include('dojango.urls')),
+    path('admin/', admin.site.urls),
 
-    # Uncomment the admin/doc line below to enable admin documentation:
-    url(r'^admin/doc/', include('django.contrib.admindocs.urls')),
+    # TriStateCheckbox tests
+    path('success_page_background/', TemplateView.as_view(template_name='success_page_background.html')),
 
-    # Uncomment the next line to enable the admin:
-    url(r'^admin/', include(admin.site.urls)),
-
-    #TriStateCheckbox tests
-    url('^success_page_background/$', TemplateView.as_view(template_name='success_page_background.html')),
-
-    #soap test
-    url(r'^soap/', include('soap.urls')),
+    path('soap/', include('soap.urls')),
 
     # Runs analysis
-    url(r'^analysis/', include('sequencing.analysis.urls')),
+    path('analysis/', include('sequencing.analysis.urls')),
 ]
-

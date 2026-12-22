@@ -3,11 +3,11 @@ from datable.web.table import Table
 from datable.web.storage import Storage
 from datable.web.columns import StringColumn, DateTimeColumn
 from datable.web.widgets import StringWidget
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 from datable.web.extra.widgets import DateTimeLessOrEqual
 from datable.web.extra.widgets import ForeignKeyComboBox
 from datable.web.extra.widgets import DateTimeGreaterOrEqual
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 from django.contrib.auth.models import User
 
 from sampling.models import Individual, Extraction, ExtractionEvent, \

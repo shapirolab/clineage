@@ -1,7 +1,7 @@
 import pytest
 import os
 from Bio import SeqIO
-from frogress import bar
+from tqdm import tqdm as bar
 from sequencing.analysis.full_msv.full_msv import merge
 from sequencing.analysis.full_msv.parallel_fmsv import run_parallel, run_parallel_split_alignments
 

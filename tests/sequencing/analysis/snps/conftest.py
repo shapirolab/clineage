@@ -47,7 +47,7 @@ def sam_example():
     return sam_file
 
 
-@pytest.yield_fixture(scope="session")
+@pytest.fixture(scope="session")
 def sample_reads_files_d(snp_reads_fd, temp_storage):
     d = {}
     for l_id, l_d in snp_reads_fd.items():
@@ -63,7 +63,7 @@ def sample_reads_files_d(snp_reads_fd, temp_storage):
         os.unlink(f_d[R2])
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def sample_reads_d(sample_reads_files_d, demultiplexing, require_magicals):
     d = {}
     for (l_id, bc_id), f_d in sample_reads_files_d.items():
@@ -88,7 +88,7 @@ def sample_reads_d(sample_reads_files_d, demultiplexing, require_magicals):
         os.unlink(sr.fastq2)
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def snp_reads_d(sample_reads_d, snp_reads_fd, temp_storage):
     d = {}
     for (l_id, bc_id), sr in sample_reads_d.items():
@@ -97,7 +97,7 @@ def snp_reads_d(sample_reads_d, snp_reads_fd, temp_storage):
 
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def alignment_ref(snp_1234, temp_storage):
     acbwai = get_alignment_reference(snp_1234)
     yield acbwai
@@ -107,7 +107,7 @@ def alignment_ref(snp_1234, temp_storage):
     #     os.unlink(file)
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def read_alignment(sample_reads_d, alignment_ref, sam_example, temp_storage):
     d = {}
     bam_file = sam_to_bam(sam_example)
@@ -128,7 +128,7 @@ def read_alignment(sample_reads_d, alignment_ref, sam_example, temp_storage):
         ra.delete()
 
 
-@pytest.yield_fixture()
+@pytest.fixture()
 def vcf_object(read_alignment, requires_snp_targets, requires_snps, temp_storage):
     d = {}
     for (l_id, bc_id), ra in read_alignment.items():

@@ -1,7 +1,7 @@
 import itertools
 from sequencing.phylo.tree_assessment.utils import memory_expensive_random_choose
 from dendropy import SeedNodeDeletionException
-from frogress import bar
+from tqdm import tqdm as bar
 import dendropy
 
 

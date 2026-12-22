@@ -1,6 +1,7 @@
 
 <div class="dijitDialogPaneContentArea">
     <form data-dojo-type="dijit.form.Form" data-dojo-id="myForm" id="myForm">
+        {% csrf_token %}
         <script type="dojo/on" data-dojo-event="submit" data-dojo-args="e">
             e.preventDefault(); {#// prevent the default submit#}
             if(!myForm.isValid()){

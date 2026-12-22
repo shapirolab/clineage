@@ -30,8 +30,8 @@ class Migration(migrations.Migration):
             name='RestrictionSite',
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
-                ('enzyme', models.ForeignKey(related_name='sites', to='planning.RestrictionEnzyme')),
-                ('slice', models.ForeignKey(to='genomes.DNASlice')),
+                ('enzyme', models.ForeignKey(related_name='sites', to='planning.RestrictionEnzyme', on_delete=models.CASCADE)),
+                ('slice', models.ForeignKey(to='genomes.DNASlice', on_delete=models.CASCADE)),
             ],
         ),
         migrations.CreateModel(
@@ -45,7 +45,7 @@ class Migration(migrations.Migration):
             name='TargetEnrichment',
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
-                ('chromosome', models.ForeignKey(to='genomes.Chromosome')),
+                ('chromosome', models.ForeignKey(to='genomes.Chromosome', on_delete=models.CASCADE)),
                 ('planning_version', models.IntegerField()),
             ],
         ),
@@ -53,7 +53,7 @@ class Migration(migrations.Migration):
             name='UGSMinus',
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
-                ('slice', models.ForeignKey(to='genomes.DNASlice')),
+                ('slice', models.ForeignKey(to='genomes.DNASlice', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -64,7 +64,7 @@ class Migration(migrations.Migration):
             name='UGSPlus',
             fields=[
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
-                ('slice', models.ForeignKey(to='genomes.DNASlice')),
+                ('slice', models.ForeignKey(to='genomes.DNASlice', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -74,7 +74,7 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='Microsatellite',
             fields=[
-                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='planning.Target')),
+                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='planning.Target', on_delete=models.CASCADE)),
                 ('repeat_unit_len', models.PositiveIntegerField()),
                 ('repeat_unit_type', models.CharField(max_length=50)),
                 ('repeat_number', models.DecimalField(null=True, max_digits=5, decimal_places=1)),
@@ -84,7 +84,7 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name='SNP',
             fields=[
-                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='planning.Target')),
+                ('target_ptr', models.OneToOneField(parent_link=True, auto_created=True, primary_key=True, serialize=False, to='planning.Target', on_delete=models.CASCADE)),
                 ('mutation', models.CharField(max_length=10, null=True)),
                 ('modified', models.CharField(max_length=10, null=True)),
             ],
@@ -93,7 +93,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='targetenrichment',
             name='left',
-            field=models.ForeignKey(to='planning.UGSPlus'),
+            field=models.ForeignKey(to='planning.UGSPlus', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='targetenrichment',
@@ -103,7 +103,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='targetenrichment',
             name='right',
-            field=models.ForeignKey(to='planning.UGSMinus'),
+            field=models.ForeignKey(to='planning.UGSMinus', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='targetenrichment',
@@ -118,27 +118,27 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='target',
             name='slice',
-            field=models.ForeignKey(to='genomes.DNASlice'),
+            field=models.ForeignKey(to='genomes.DNASlice', on_delete=models.CASCADE),
         ),
         # Temporary fields to assist with the data migration.
         migrations.AddField(
             model_name='ugsplus',
             name='old_primer',
-            field=models.ForeignKey(to='linapp.Primer', null=True),
+            field=models.ForeignKey(to='linapp.Primer', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='ugsminus',
             name='old_primer',
-            field=models.ForeignKey(to='linapp.Primer', null=True),
+            field=models.ForeignKey(to='linapp.Primer', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='target',
             name='old_target',
-            field=models.ForeignKey(to='linapp.Target', null=True),
+            field=models.ForeignKey(to='linapp.Target', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='targetenrichment',
             name='old_te',
-            field=models.ForeignKey(to='linapp.TargetEnrichment', null=True),
+            field=models.ForeignKey(to='linapp.TargetEnrichment', null=True, on_delete=models.CASCADE),
         ),
     ]

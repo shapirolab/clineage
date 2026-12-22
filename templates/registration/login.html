@@ -10,13 +10,13 @@
 {% block righthead %}
     <div id="righthead" data-dojo-type="dijit.layout.ContentPane" data-dojo-props="region:'right'">
         {% if user.is_authenticated %}
-            <div><a href="{% url django.contrib.auth.views.logout %}">Logout</a></div>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<input type="submit" value="Logout" /></form>
         {% else %}
             {% if form.errors %}
                 <p>Your username and password didn't match. Please try again.</p>
             {% endif %}
 
-            <form method="post" action="{% url 'django.contrib.auth.views.login' %}">
+            <form method="post" action="{% url 'login' %}">
                 {% csrf_token %}
                 <table>
                     <tr>

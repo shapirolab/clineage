@@ -1,9 +1,12 @@
 #!/bin/bash
-wget http://hgdownload.cse.ucsc.edu/goldenpath/hg19/bigZips/chromFa.tar.gz
-tar -xvf chromFa.tar.gz
-rm chromFa.tar.gz
+# Download the hg19 chromosomes into <dir>/Human/hg19, as raw sequence files
+# without headers or newlines. Usage: get_hg19 <chromosomes dir>
+set -euo pipefail
+dir=${1:?usage: get_hg19 <chromosomes dir>}/Human/hg19
+mkdir -p "$dir"
+cd "$dir"
+curl -fL https://hgdownload.soe.ucsc.edu/goldenPath/hg19/bigZips/chromFa.tar.gz | tar -xz
 for f in *.fa; do
-    echo "Processing $f..."
-    tail -vn +2 $f | tr --delete '\n' > ${f%%.*}.txt
-    #TODO: do we need the fa files, or can we remove them?
+    tail -n +2 "$f" | tr -d '\n' > "${f%.fa}.txt"
+    rm "$f"
 done

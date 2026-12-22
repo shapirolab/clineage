@@ -30,3 +30,11 @@ application = get_wsgi_application()
 # Apply WSGI middleware here.
 # from helloworld.wsgi import HelloWorldApplication
 # application = HelloWorldApplication(application)
+
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
+
+if not settings.DEBUG and settings.SECRET_KEY == settings.INSECURE_SECRET_KEY:
+    raise ImproperlyConfigured(
+        "Set CLINEAGE_SECRET_KEY (or SECRET_KEY in clineage/local_settings.py)."
+    )

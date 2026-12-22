@@ -43,7 +43,7 @@ def insertion_OM_to_db(tate_tuple, panel_name, ira1ft, ira2ft, om6_primers):
             padlock=om6_padlock,
         )
         ters.append(ter)
-    OMmix.ters = ters
+    OMmix.ters.set(ters)
 
     return prep_list
 

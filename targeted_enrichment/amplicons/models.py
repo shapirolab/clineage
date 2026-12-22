@@ -9,7 +9,7 @@ from targeted_enrichment.planning.models import UGSPlus, UGSMinus
 
 
 class Amplicon(models.Model):
-    slice = models.ForeignKey(DNASlice)
+    slice = models.ForeignKey(DNASlice, on_delete=models.CASCADE)
 
     objects = InheritanceManager()
 
@@ -50,7 +50,7 @@ class AmpliconCollection(models.Model):
             ac = get_ampliconcollection_by_amplicons(amplicons)
         except cls.DoesNotExist:
             ac = cls.objects.create()
-            ac.amplicons = amplicons
+            ac.amplicons.set(amplicons)
             ac.save()
         return ac
 
@@ -67,8 +67,8 @@ class RawAmplicon(Amplicon):
 
 
 class TargetedAmplicon(Amplicon):
-    left_ugs = models.ForeignKey(UGSPlus)
-    right_ugs = models.ForeignKey(UGSMinus)
+    left_ugs = models.ForeignKey(UGSPlus, on_delete=models.CASCADE)
+    right_ugs = models.ForeignKey(UGSMinus, on_delete=models.CASCADE)
 
     def infer_slice(self):
         c = self.left_ugs.slice.chromosome

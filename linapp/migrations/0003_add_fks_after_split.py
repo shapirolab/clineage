@@ -21,12 +21,12 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='target',
             name='chromosome',
-            field=models.ForeignKey(to='genomes.Chromosome'),
+            field=models.ForeignKey(to='genomes.Chromosome', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='targetenrichment',
             name='chromosome',
-            field=models.ForeignKey(to='genomes.Chromosome'),
+            field=models.ForeignKey(to='genomes.Chromosome', on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='userreport',

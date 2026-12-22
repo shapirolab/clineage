@@ -78,16 +78,16 @@ class IlluminaReadingAdaptor2(KitSynthetic, MinusStrandMixin):
     pass
 
 class IlluminaReadingAdaptor1ForTail(IlluminaReadingAdaptorForTail, PlusStrandMixin):
-    ira = models.ForeignKey(IlluminaReadingAdaptor1)
+    ira = models.ForeignKey(IlluminaReadingAdaptor1, on_delete=models.CASCADE)
 
 class IlluminaReadingAdaptor2ForTail(IlluminaReadingAdaptorForTail, MinusStrandMixin):
-    ira = models.ForeignKey(IlluminaReadingAdaptor2)
+    ira = models.ForeignKey(IlluminaReadingAdaptor2, on_delete=models.CASCADE)
 
 class IlluminaReadingAdaptor1ForHead(IlluminaReadingAdaptorForHead, PlusStrandMixin):
-    ira = models.ForeignKey(IlluminaReadingAdaptor1)
+    ira = models.ForeignKey(IlluminaReadingAdaptor1, on_delete=models.CASCADE)
 
 class IlluminaReadingAdaptor2ForHead(IlluminaReadingAdaptorForHead, MinusStrandMixin):
-    ira = models.ForeignKey(IlluminaReadingAdaptor2)
+    ira = models.ForeignKey(IlluminaReadingAdaptor2, on_delete=models.CASCADE)
 
 class IlluminaFlowCellAdaptor1(KitSynthetic, PlusStrandMixin):
     pass

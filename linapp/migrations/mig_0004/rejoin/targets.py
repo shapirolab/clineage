@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from frogress import bar
+from tqdm import tqdm as bar
 
 from django.db import IntegrityError, transaction
 

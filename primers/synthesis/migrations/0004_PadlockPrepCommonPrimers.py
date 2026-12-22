@@ -5,7 +5,7 @@ from __future__ import unicode_literals
 from django.db import migrations, models
 import django.db.models.deletion
 
-from frogress import bar
+from tqdm import tqdm as bar
 
 
 def populate_padlock_primers(apps, schema_editor):

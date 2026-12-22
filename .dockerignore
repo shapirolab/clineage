@@ -1,1 +1,11 @@
 .git
+**/__pycache__
+.pytest_cache
+.cache
+*.sqlite3
+notebooks
+chromosomes
+storage
+static
+clineage/local_settings.py
+dockerization/.env

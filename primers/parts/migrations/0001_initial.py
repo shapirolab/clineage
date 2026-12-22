@@ -78,7 +78,7 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('overlap_start', models.IntegerField()),
                 ('overlap_end', models.IntegerField()),
-                ('ira', models.ForeignKey(to='parts.IlluminaReadingAdaptor1')),
+                ('ira', models.ForeignKey(to='parts.IlluminaReadingAdaptor1', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -102,7 +102,7 @@ class Migration(migrations.Migration):
                 ('id', models.AutoField(verbose_name='ID', serialize=False, auto_created=True, primary_key=True)),
                 ('overlap_start', models.IntegerField()),
                 ('overlap_end', models.IntegerField()),
-                ('ira', models.ForeignKey(to='parts.IlluminaReadingAdaptor2')),
+                ('ira', models.ForeignKey(to='parts.IlluminaReadingAdaptor2', on_delete=models.CASCADE)),
             ],
             options={
                 'abstract': False,
@@ -112,11 +112,11 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='illuminareadingadaptor1cuts',
             name='old_tail',
-            field=models.ForeignKey(to='linapp.PrimerTail', null=True),
+            field=models.ForeignKey(to='linapp.PrimerTail', null=True, on_delete=models.CASCADE),
         ),
         migrations.AddField(
             model_name='illuminareadingadaptor2cuts',
             name='old_tail',
-            field=models.ForeignKey(to='linapp.PrimerTail', null=True),
+            field=models.ForeignKey(to='linapp.PrimerTail', null=True, on_delete=models.CASCADE),
         ),
     ]

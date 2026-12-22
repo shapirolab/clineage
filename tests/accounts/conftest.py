@@ -14,7 +14,7 @@ def user(db,django_user_model):
     return u
 
 @pytest.fixture()
-def loggedin_client(client):
+def loggedin_client(client, user):
     resp = client.post('/accounts/login/', {'username': 'Shlomo', 'password': 'abcd'})
     assert resp.status_code in [200, 302]
     return client

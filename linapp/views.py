@@ -5,7 +5,6 @@ from datetime import datetime
 import csv
 import time
 
-from dojango.decorators import json_response, expect_post_request
 from .datables import *
 from .tabselection import *
 from .dataminers import *
@@ -13,7 +12,7 @@ from .dataminers import *
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Count
 from django.http import Http404, HttpResponse
-from django.core.urlresolvers import reverse, reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic.detail import DetailView
 from django.template import loader

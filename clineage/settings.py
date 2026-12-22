@@ -2,8 +2,13 @@
 import os
 import sys
 
-# DEBUG = True
-DEBUG = False
+DEBUG = os.environ.get('CLINEAGE_DEBUG', '') == '1'
+
+# Comma separated host names this site is served from.
+ALLOWED_HOSTS = [h for h in os.environ.get('CLINEAGE_ALLOWED_HOSTS', '').split(',') if h]
+
+# Comma separated, e.g. https://clineage.example.org. Needed behind an HTTPS proxy.
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('CLINEAGE_CSRF_TRUSTED_ORIGINS', '').split(',') if o]
 
 ADMINS = (
     # ('Your Name', 'your_email@example.com'),
@@ -11,42 +16,41 @@ ADMINS = (
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-PRIMER3_PATH = '/net/mraid11/export/data/dcsoft/home/Adam/PCRPrimersDesign/Primer3/primer3_core'
+# Pipeline outputs (merged reads, indices, alignments, histograms).
+DATA_STORE = os.environ.get('CLINEAGE_DATA_STORE', os.path.join(BASE_DIR, 'storage'))
 
-BOWTIE2_PATH = '/net/mraid11/export/data/dcsoft/home/Adam/Software/bowtie2-2.2.2/bowtie2'
+# <taxa>/<assembly>/chr<name>.txt, raw sequence without headers or newlines.
+CHROMOSOMES_PATH = os.environ.get('CLINEAGE_CHROMOSOMES_PATH', os.path.join(BASE_DIR, 'chromosomes'))
 
-DATA_STORE = os.path.join(BASE_DIR,"storage")
+# Folder of the old .hist outputs, read by the partner reports.
+S_MAIN = os.environ.get('CLINEAGE_S_MAIN', DATA_STORE)
 
+# Loaded from Google's CDN; set DOJANGO_DOJO_BASE_URL to use a local copy.
 DOJANGO_DOJO_VERSION = "1.7.2"
+
+# Matlab / python code of collaborators, used by some of the reconstruction and
+# plotting wrappers in sequencing.phylo. Not part of this repository.
+NOA_MATLAB = os.environ.get('CLINEAGE_NOA_MATLAB', '')
+IGORS_CODE = os.environ.get('CLINEAGE_IGORS_CODE', '')
 
 MANAGERS = ADMINS
 
+# The migrations contain MySQL/MariaDB stored procedures and triggers, so this
+# is the only supported backend. Django needs MariaDB 10.5 or newer.
 DATABASES = {
-    #'default': {
-        #'ENGINE': 'django.db.backends.mysql', # Add 'postgresql_psycopg2', 'postgresql', 'mysql', 'sqlite3' or 'oracle'.
-        #'NAME': 'emptydb',                      # Or path to database file if using sqlite3.
-        #'USER': 'dcsoft',                      # Not used with sqlite3.
-        #'PASSWORD': 'dc123pie',                  # Not used with sqlite3.
-        #'HOST': 'localhost',                      # Set to empty string for localhost. Not used with sqlite3.
-        #'PORT': '3306',                      # Set to empty string for default. Not used with sqlite3.
-        #'TEST': {
-            #'ENGINE': 'django.db.backends.mysql', # Add 'postgresql_psycopg2', 'postgresql', 'mysql', 'sqlite3' or 'oracle'.
-            #'NAME': 'test_emptydb',                      # Or path to database file if using sqlite3.
-            #'USER': 'dcsoft',                      # Not used with sqlite3.
-            #'PASSWORD': 'dc123pie',                  # Not used with sqlite3.
-            #'HOST': 'localhost',                      # Set to empty string for localhost. Not used with sqlite3.
-            #'PORT': '3306',                      # Set to empty string for default. Not used with sqlite3.
-        #},
-    #},
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
-        'TEST': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': os.path.join(BASE_DIR, 'test_db.sqlite3'),
-        }
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.environ.get('MYSQL_DATABASE', 'clineage'),
+        'USER': os.environ.get('MYSQL_USER', 'clineage'),
+        'PASSWORD': os.environ.get('MYSQL_PASSWORD', ''),
+        # A path here means a unix socket.
+        'HOST': os.environ.get('MYSQL_HOST', 'localhost'),
+        'PORT': os.environ.get('MYSQL_PORT', '3306'),
     }
 }
+
+# Primary keys in the existing tables are plain int(11).
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 # Local time zone for this installation. Choices can be found here:
 # http://en.wikipedia.org/wiki/List_of_tz_zones_by_name
@@ -67,9 +71,8 @@ SITE_ID = 1
 # to load the internationalization machinery.
 USE_I18N = True
 
-# If you set this to False, Django will not format dates, numbers and
-# calendars according to the current locale
-USE_L10N = True
+# The database holds naive local times.
+USE_TZ = False
 
 # Absolute filesystem path to the directory that will hold user-uploaded files.
 # Example: "/home/media/media.lawrence.com/media/"
@@ -91,11 +94,6 @@ STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 # Example: "http://media.lawrence.com/static/"
 STATIC_URL = '/static/'
 
-# URL prefix for admin static files -- CSS, JavaScript and images.
-# Make sure to use a trailing slash.
-# Examples: "http://foo.com/static/admin/", "/static/admin/".
-ADMIN_MEDIA_PREFIX = '/media/'
-
 # Additional locations of static files
 STATICFILES_DIRS = (
     # Put strings here, like "/home/html/static" or "C:/www/django/static".
@@ -112,7 +110,8 @@ STATICFILES_FINDERS = (
 )
 
 # Make this unique, and don't share it with anybody.
-SECRET_KEY = '=2+%-adu_uhtgb*!%-m91pf$_s3+=ifcs*#l4+jk8vg74*4u!4'
+INSECURE_SECRET_KEY = 'insecure-development-key'
+SECRET_KEY = os.environ.get('CLINEAGE_SECRET_KEY', INSECURE_SECRET_KEY)
 
 TEMPLATES = [
     {
@@ -120,7 +119,6 @@ TEMPLATES = [
         'DIRS': [
             BASE_DIR + '/templates/',
             BASE_DIR + '/templates/forms',
-            BASE_DIR + '/dojango/templates/',
         ],
         'OPTIONS': {
             'context_processors': [
@@ -143,11 +141,11 @@ TEMPLATES = [
     }
 ]
 
-MIDDLEWARE_CLASSES = (
-#    'dojango.middleware.DojoCollector',
+MIDDLEWARE = (
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # serves the static files
     'django.middleware.common.CommonMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-#    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'clineage.middleware.RequireLoginMiddleware', # Use this middleware to restrict access to logged in users only.
@@ -162,10 +160,13 @@ BASE_DIR = os.path.realpath(os.path.dirname(__file__) + '/..')
 
 LOGIN_EXEMPT_URLS = [r'^soap/',
                      r'^media/',
-                     r'^dojango/',
                      r'^static/',
                      ]
 LOGIN_URL = '/accounts/login/'
+
+# ForeignKey(unique=True): turning these into OneToOneFields would rename their
+# reverse accessors.
+SILENCED_SYSTEM_CHECKS = ['fields.W342']
 
 INSTALLED_APPS = (
     'django.contrib.auth',

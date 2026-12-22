@@ -2,6 +2,7 @@
 
 import pickle
 import vcf
+from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
 
 from django.db import models
@@ -35,7 +36,7 @@ def _parse_vcf_file(vcf_file, min_cover=5):
                 continue
             smp_mod = r.ALT
             if len(r.ALT) == 1:
-                smp_mod = SeqRecord('X')
+                smp_mod = SeqRecord(Seq('X'))
             cell_snps.setdefault((r.CHROM, str(r.POS)), {'base': r.REF,
                                                          'modification': smp_mod,
                                                          'DP': r.INFO['DP'],
@@ -58,7 +59,7 @@ def _extract_snp_file(snp_file):
 
 
 class AmpliconCollectionBWAIndex(BWAIndexMixin):
-    amplicon_collection = models.ForeignKey(AmpliconCollection, unique=True)
+    amplicon_collection = models.ForeignKey(AmpliconCollection, unique=True, on_delete=models.CASCADE)
 
     def __str__(self):
         return "{}".format(self.amplicon_collection)
@@ -67,8 +68,8 @@ post_delete_files(AmpliconCollectionBWAIndex)
 
 
 class ReadsAlignment(models.Model):
-    sample_read = models.ForeignKey(SampleReads)
-    alignment_reference = models.ForeignKey(AmpliconCollectionBWAIndex)
+    sample_read = models.ForeignKey(SampleReads, on_delete=models.CASCADE)
+    alignment_reference = models.ForeignKey(AmpliconCollectionBWAIndex, on_delete=models.CASCADE)
     bam_file = models.FilePathField(max_length=200, allow_files=True, allow_folders=False)
 
     def parse_bam_file(self):
@@ -90,7 +91,7 @@ post_delete_files(ReadsAlignment)
 
 
 class VCFReads(models.Model):
-    reads_alignment = models.ForeignKey(ReadsAlignment, unique=True)
+    reads_alignment = models.ForeignKey(ReadsAlignment, unique=True, on_delete=models.CASCADE)
     vcf_file = models.FilePathField(max_length=200, allow_files=True, allow_folders=False)
 
     def parse_vcf_file(self):
@@ -108,7 +109,7 @@ post_delete_files(VCFReads)
 
 
 class SNPReads(models.Model):
-    vcf_read = models.ForeignKey(VCFReads)
+    vcf_read = models.ForeignKey(VCFReads, on_delete=models.CASCADE)
     min_cover = models.IntegerField()
     snps_dict = models.FilePathField(max_length=200, allow_files=True, allow_folders=False)
 

@@ -13,7 +13,7 @@ from primers.strand import BaseStrandMixin, MinusStrandMixin, PlusStrandMixin
 
 
 class UGS(models.Model,BaseStrandMixin):
-    slice = models.ForeignKey(DNASlice, unique=True)
+    slice = models.ForeignKey(DNASlice, unique=True, on_delete=models.CASCADE)
 
     class Meta:
         abstract = True
@@ -39,7 +39,7 @@ class UGSMinus(UGS, MinusStrandMixin):
 
 class Target(models.Model):
     name = models.CharField(max_length=50)
-    slice = models.ForeignKey(DNASlice)
+    slice = models.ForeignKey(DNASlice, on_delete=models.CASCADE)
     partner = models.ManyToManyField(User) # TODO: external table.
     
     objects = InheritanceManager
@@ -49,9 +49,9 @@ class Target(models.Model):
 
 
 class TargetEnrichment(models.Model):
-    chromosome = models.ForeignKey(Chromosome, null=True)
-    left = models.ForeignKey(UGSPlus)
-    right = models.ForeignKey(UGSMinus)
+    chromosome = models.ForeignKey(Chromosome, null=True, on_delete=models.CASCADE)
+    left = models.ForeignKey(UGSPlus, on_delete=models.CASCADE)
+    right = models.ForeignKey(UGSMinus, on_delete=models.CASCADE)
     # slice = models.ForeignKey(DNASlice)
     partner = models.ManyToManyField(User) # TODO: external table.
     planning_version = models.IntegerField()
@@ -80,8 +80,8 @@ class RestrictionEnzyme(models.Model):  # repopulate from scratch, no migration
 
 
 class RestrictionSite(models.Model):
-    slice = models.ForeignKey(RestrictionSiteDNASlice, db_column='slice_id')
-    enzyme = models.ForeignKey(RestrictionEnzyme, related_name="sites")
+    slice = models.ForeignKey(RestrictionSiteDNASlice, db_column='slice_id', on_delete=models.CASCADE)
+    enzyme = models.ForeignKey(RestrictionEnzyme, related_name="sites", on_delete=models.CASCADE)
 
     @property
     def sequence(self):

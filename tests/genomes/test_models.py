@@ -16,7 +16,7 @@ def test_dnaslice(slice_28727_left):
     assert str(slice_28727_left) == "X:81316094-81316116"
 
 
-@pytest.mark.skipif(pytest.config.getoption("nomigrations"), reason="No migrations, no view.")
+@pytest.mark.needs_migrations
 @pytest.mark.django_db
 def test_dnaslice_contains(slice_28727_target_a, slice_28727_target_b, slice_28727_amplicon, slice_28727_overlaps_some):
     assert set(slice_28727_amplicon.contains.all()) == set([slice_28727_target_a, slice_28727_target_b])
@@ -29,7 +29,7 @@ def test_dnaslice_contains(slice_28727_target_a, slice_28727_target_b, slice_287
     assert set(slice_28727_overlaps_some.contained.all()) == set()
 
 
-@pytest.mark.skipif(pytest.config.getoption("nomigrations"), reason="No migrations, no view.")
+@pytest.mark.needs_migrations
 @pytest.mark.django_db
 def test_dnaslice_contains_overlaps_trigger(slice_28734_target_a,hg19_chromosome):
 
@@ -58,7 +58,7 @@ def test_dnaslice_contains_overlaps_trigger(slice_28734_target_a,hg19_chromosome
     assert set(slice_28734_target_a.overlaps.all()) == set()
 
 
-@pytest.mark.skipif(pytest.config.getoption("nomigrations"), reason="No migrations, no view.")
+@pytest.mark.needs_migrations
 @pytest.mark.django_db
 def test_dnaslice_overlaps(slice_28727_target_a, slice_28727_target_b, slice_28727_amplicon, slice_28727_overlaps_some):
     assert set(slice_28727_amplicon.overlaps.all()) == set([slice_28727_target_a, slice_28727_target_b, slice_28727_overlaps_some])

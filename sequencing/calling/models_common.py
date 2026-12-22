@@ -93,10 +93,10 @@ class MicrosatelliteAlleleSet(models.Model, MultiAlleleMixin):
 
 
 class CalledAlleles(models.Model):
-    histogram = models.ForeignKey(Histogram)
-    microsatellite = models.ForeignKey(Microsatellite)
-    genotypes = models.ForeignKey(MicrosatelliteAlleleSet)
-    calling_scheme = models.ForeignKey(CallingScheme)
+    histogram = models.ForeignKey(Histogram, on_delete=models.CASCADE)
+    microsatellite = models.ForeignKey(Microsatellite, on_delete=models.CASCADE)
+    genotypes = models.ForeignKey(MicrosatelliteAlleleSet, on_delete=models.CASCADE)
+    calling_scheme = models.ForeignKey(CallingScheme, on_delete=models.CASCADE)
 
     objects = InheritanceManager()
 

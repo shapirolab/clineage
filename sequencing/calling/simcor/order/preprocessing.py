@@ -2,7 +2,7 @@ from collections import defaultdict, Counter
 from sequencing.calling.hist import Histogram
 from itertools import combinations, combinations_with_replacement, product
 import numpy as np
-from frogress import bar
+from tqdm import tqdm as bar
 
 
 def generate_mat_hist(ms_len, 

@@ -31,7 +31,7 @@ class TERMultiplex(models.Model): # TODO: move to primers, m2m to TER.
 class Panel(models.Model):  # PCR1MultiplexCollection
     name = models.CharField(max_length=20)
     # mpxs = models.ManyToManyField(TERMultiplex)
-    amplicon_collection = models.ForeignKey(AmpliconCollection)
+    amplicon_collection = models.ForeignKey(AmpliconCollection, on_delete=models.CASCADE)
 
     class Meta:
         abstract = True

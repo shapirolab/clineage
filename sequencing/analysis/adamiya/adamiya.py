@@ -16,8 +16,7 @@ from sequencing.analysis.adamiya.models import AdamMergedReads, \
 from sequencing.analysis.models import MicrosatelliteHistogramGenotype, \
     MicrosatelliteHistogramGenotypeSet, HistogramEntryReads, \
     SNPHistogramGenotypeSet, SNPHistogramGenotype
-from sequencing.analysis.models_common import BowtieIndexMixin, \
-    PearOutputMixin, ms_genotypes_to_name, name_to_ms_genotypes
+from sequencing.analysis.models_common import ms_genotypes_to_name, name_to_ms_genotypes
 from targeted_enrichment.planning.models import Microsatellite
 
 
@@ -41,7 +40,7 @@ bowtie2_with_defaults2 = bowtie2_fixed_seed["-p", "1",
 def merge(sample_reads):
     def inner(raise_or_create_with_defaults):
         with unique_dir_cm() as pear_dir:
-            pear_output = PearOutputMixin(
+            pear_output = AdamMergedReads(
                 pear_dump_dir=pear_dir,
             )
             pear_with_defaults("-f", sample_reads.fastq1,
@@ -76,7 +75,7 @@ def create_reads_index(merged_reads, included_reads, padding):
     def inner(raise_or_create_with_defaults):
         reads = merged_reads.included_reads_generator(included_reads)
         with unique_dir_cm() as index_dir:
-            bowtie_index = BowtieIndexMixin(index_dump_dir=index_dir)
+            bowtie_index = AdamReadsIndex(index_dump_dir=index_dir)
             with unlink(_create_padded_fasta(reads, padding)) as fasta:
                 bowtie2build_fixed_seed(fasta, bowtie_index.index_files_prefix)
             return raise_or_create_with_defaults(
@@ -284,7 +283,7 @@ def get_adam_ms_variations(amplicon, padding, mss_version):
             planning_version=mss_version,
         )
         with unique_dir_cm() as index_dir:
-            bowtie_index = BowtieIndexMixin(index_dump_dir=index_dir)
+            bowtie_index = AdamMSVariations(index_dump_dir=index_dir)
             with unlink(_build_ms_variations(amplicon, padding, mss)) as fasta:
                 bowtie2build(fasta, bowtie_index.index_files_prefix)
             return raise_or_create_with_defaults(

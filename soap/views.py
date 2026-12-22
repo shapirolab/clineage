@@ -2,6 +2,8 @@
 # encoding: utf8
 
 from django.views.decorators.csrf import csrf_exempt
+
+import soap.spyne_compat  # noqa: F401 -- must precede the spyne imports
 from spyne.server.django import DjangoApplication
 from spyne.model.primitive import String, Integer
 from spyne.model.complex import Iterable
@@ -11,7 +13,7 @@ from spyne.protocol.soap import Soap11
 from spyne.application import Application
 from spyne.decorator import rpc
 from spyne.error import *
-from Bio.SeqUtils.MeltingTemp import Tm_staluc
+from utils.melting_temp import tm_staluc
 
 from genomes.models import Assembly, Chromosome
 from targeted_enrichment.planning.models import Target, Microsatellite
@@ -85,9 +87,9 @@ class CLineageWebServices(ServiceBase):
                            tgt.chromosome.name,  # Chromosome
                            str(tgt.end_pos-tgt.start_pos),  # Length MS
                            te.left.sequence.sequence,  # Primer sequence -  Left
-                           str(Tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
+                           str(tm_staluc(te.left.referencevalue.sequence)),  # Primer Tm -  Left
                            te.right.sequence.sequence,  # Primer sequence -  Right
-                           str(Tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
+                           str(tm_staluc(te.right.referencevalue.sequence)),  # Primer Tm -  Right
                            str(te.passed_validation),
                            str(tgt.start_pos),  # Target location on Chromosome - start
                            str(tgt.end_pos),  # Target location on Chromosome - end

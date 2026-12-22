@@ -1,7 +1,7 @@
 import csv
 import io
 import gzip
-from frogress import bar
+from tqdm import tqdm as bar
 from collections import defaultdict
 
 def parse_spaces_hist(hist, header):

@@ -1,4 +1,4 @@
-from Bio.Seq import Seq, Alphabet
+from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
 
 
@@ -45,10 +45,10 @@ def rc_srs_to_tups(srs):
 
 
 def get_fastq_record_triplet(read_id, sr1, sr2, srm, barcode1, barcode2):
-    seq_r1 = Seq(sr1, Alphabet.SingleLetterAlphabet())
-    seq_r2 = Seq(sr2, Alphabet.SingleLetterAlphabet())
+    seq_r1 = Seq(sr1)
+    seq_r2 = Seq(sr2)
     if srm is not None:
-        seq_rm = Seq(srm, Alphabet.SingleLetterAlphabet())
+        seq_rm = Seq(srm)
     fwd_desc = _FWD_FMT.format(read_id, barcode1, barcode2)
     rev_desc = _REV_FMT.format(read_id, barcode1, barcode2)
     rec1 = SeqRecord(
