@@ -15,6 +15,9 @@ import pytest
 
 from django.conf import settings
 
+# pytest-django may have loaded them already.
+settings.DATA_STORE = _worker_storage
+
 
 def pytest_addoption(parser):
     parser.addoption("--runslow", action="store_true", help="run slow tests")

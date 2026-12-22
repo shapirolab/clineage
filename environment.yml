@@ -13,7 +13,9 @@ dependencies:
   - django-mptt=0.25
   - gunicorn=27.0
   - lxml=6.2
-  - mysqlclient=2.3
+  # libmysqlclient 9 can't log in to MariaDB: it lacks mysql_native_password
+  - mysqlclient=2.2
+  - mysql-libs=8
   - whitenoise=6.12
   # analysis
   - biopython=1.88
