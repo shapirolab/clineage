@@ -1,9 +1,12 @@
 import csv
 import io
 import json
+import re
 
 import openpyxl
 import pytest
+
+from django.test import Client
 
 from sampling.models import Individual
 from tests.accounts.conftest import *
@@ -36,6 +39,31 @@ def test_logout(loggedin_client):
     assert resp.status_code == 200
     assert b"You have been logged out" in resp.content
     assert loggedin_client.get("/").status_code == 302
+
+
+def csrf_token(resp):
+    return re.search(r'csrfmiddlewaretoken" value="([^"]+)"',
+                     resp.content.decode("utf-8")).group(1)
+
+
+def test_csrf(user, human_cell_with_se):
+    # The regular test client doesn't check the tokens.
+    client = Client(enforce_csrf_checks=True)
+    client.force_login(user)
+    url = "/CLineage/forms/cell/add_multiple_cells"
+    data = {
+        "multicell-copies": 1,
+        "multicell-individual": human_cell_with_se.individual_id,
+        "multicell-composition": human_cell_with_se.composition_id,
+    }
+    n = human_cell_with_se.individual.cell_set.count()
+    assert client.post(url, data).status_code == 403
+    data["csrfmiddlewaretoken"] = csrf_token(client.get(url))
+    assert client.post(url, data).status_code == 200
+    assert human_cell_with_se.individual.cell_set.count() == n + 1
+    token = csrf_token(client.get("/"))
+    resp = client.post("/accounts/logout/", {"csrfmiddlewaretoken": token})
+    assert resp.status_code == 200
 
 
 def test_homepage(loggedin_client, human_cell_with_se):

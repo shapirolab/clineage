@@ -40,6 +40,7 @@ Configure with environment variables, or override settings in
 | `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` | Database; the host may be a socket path |
 | `CLINEAGE_SECRET_KEY` | Django secret key, required by the web server |
 | `CLINEAGE_ALLOWED_HOSTS` | Comma separated host names |
+| `CLINEAGE_CSRF_TRUSTED_ORIGINS` | Comma separated origins such as `https://host`, if behind an HTTPS proxy |
 | `CLINEAGE_CHROMOSOMES_PATH` | Holds `Human/hg19/chrX.txt` and so on |
 | `CLINEAGE_DATA_STORE` | Pipeline outputs |
 | `CLINEAGE_DEBUG` | `1` for development |

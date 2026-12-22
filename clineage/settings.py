@@ -7,6 +7,9 @@ DEBUG = os.environ.get('CLINEAGE_DEBUG', '') == '1'
 # Comma separated host names this site is served from.
 ALLOWED_HOSTS = [h for h in os.environ.get('CLINEAGE_ALLOWED_HOSTS', '').split(',') if h]
 
+# Comma separated, e.g. https://clineage.example.org. Needed behind an HTTPS proxy.
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('CLINEAGE_CSRF_TRUSTED_ORIGINS', '').split(',') if o]
+
 ADMINS = (
     # ('Your Name', 'your_email@example.com'),
 )
@@ -142,7 +145,7 @@ MIDDLEWARE = (
     'whitenoise.middleware.WhiteNoiseMiddleware',  # serves the static files
     'django.middleware.common.CommonMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-#    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'clineage.middleware.RequireLoginMiddleware', # Use this middleware to restrict access to logged in users only.
